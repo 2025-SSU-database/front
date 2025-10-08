@@ -8,9 +8,11 @@ const Layout = async ({ children }: { children: React.ReactNode}) => {
   const subdomain = extractSubdomainFromHost(host)
 
   return (
-    <ClientLayout orgID={subdomain}>
-      {children}
-    </ClientLayout>
+    <div className="w-full">
+      <ClientLayout orgID={subdomain}>
+        {children}
+      </ClientLayout>
+    </div>
   )
 }
 

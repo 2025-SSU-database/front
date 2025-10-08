@@ -28,8 +28,19 @@ export const AppGlobalContextProvider = ({ children, orgID } : { children: React
   const [selectedProjectID, setSelectedProjectID] = useState<string | null>(null)
 
   //hooks
-  const { projects, getSelectedProject } = useProject(orgID)
+  const { projects } = useProject(orgID)
 
+  const getSelectedProject = (projectID: string) => {
+
+    if(!projects.data) throw Error('project data were not load')
+
+    const project = projects.data.get(projectID)
+    
+    if(!project) throw Error('project not found')
+
+    return project
+  }
+  
   const value = {
     orgID,
     projects: projects.data ?? new Map(),
@@ -39,8 +50,7 @@ export const AppGlobalContextProvider = ({ children, orgID } : { children: React
   }
 
   useEffect(() => {
-    if(loading) {
-      
+    if(loading && projects.data) {
       setLoading(false)
     }
   }, [projects.data])

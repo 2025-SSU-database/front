@@ -1,6 +1,6 @@
 'use client'
 
-const LandingPage = () => {
+const SettingPage = () => {
   return (
     <div>
       setting
@@ -8,4 +8,4 @@ const LandingPage = () => {
   )
 }
 
-export default LandingPage
+export default SettingPage

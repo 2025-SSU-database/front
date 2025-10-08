@@ -9,7 +9,7 @@ const QueryClientLayout = ({children}: {children: React.ReactNode}) => {
   
   return (
     <QueryClientProvider client={client}>
-      {children}
+        {children}
       <ReactQueryDevtools />
     </QueryClientProvider>
   );

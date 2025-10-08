@@ -16,6 +16,7 @@ export type Priority = (typeof PriorityType)[keyof typeof PriorityType];
 
 export interface Task {
   id: UUID;
+  teamID: UUID;
   title: string;
   status: TaskStatus
   priority: Priority
