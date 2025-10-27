@@ -4,7 +4,7 @@ import QueryClientLayout from "../lib/queryClientLayout";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Senior",
+  title: "Zenior",
   description: "Make project management easy",
 };
 
