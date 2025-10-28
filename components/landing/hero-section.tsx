@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Image from 'next/image'
 
 export default function HeroSection() {
   const [mounted, setMounted] = useState(false)
@@ -22,38 +23,16 @@ export default function HeroSection() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-32 text-center">
         <div className={`transition-all duration-1000 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 mb-8 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-500"></span>
-            </span>
-            <span className="text-sm text-gray-300">AI-Powered Scrum Management</span>
-          </div>
-
           {/* Main heading */}
-          <h1 className="text-6xl md:text-8xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-200 to-gray-400">
-            Meet Zenior
-          </h1>
+          <h3 className="text-2xl md:text-4xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-200 to-gray-400">
+            관리를 위한 관리는 그만
+          </h3>
+          <Image src="/images/zenior-text-white.png" alt="Zenior" width={249 * 3} height={62 * 3} />
 
           {/* Subheading */}
           <p className="text-xl md:text-2xl text-gray-400 mb-4 max-w-3xl mx-auto leading-relaxed">
-            AI Agent가 기획문서를 기반으로 Scrum 일정을 자동 생성하고,
+            제품에 집중하세요.
           </p>
-          <p className="text-xl md:text-2xl text-gray-400 mb-12 max-w-3xl mx-auto leading-relaxed">
-            PO와 Scrum Master의 역할을 수행하는 프로덕트 매니징 서비스
-          </p>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <button className="group relative px-8 py-4 bg-white text-black font-semibold rounded-lg overflow-hidden transition-all hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/50">
-              <span className="relative z-10">시작하기</span>
-              <div className="absolute inset-0 bg-gradient-to-r from-purple-500 to-blue-500 opacity-0 group-hover:opacity-20 transition-opacity" />
-            </button>
-            <button className="px-8 py-4 bg-white/5 text-white font-semibold rounded-lg border border-white/10 backdrop-blur-sm hover:bg-white/10 transition-all hover:scale-105">
-              데모 보기 →
-            </button>
-          </div>
 
           {/* Stats */}
           <div className="mt-24 grid grid-cols-3 gap-8 max-w-2xl mx-auto">

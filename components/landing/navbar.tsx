@@ -1,9 +1,17 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
+
+  const router = useRouter()
+
+  const handleStart = () => {
+    router.push('http://ssu.localhost:3000/projects')
+  }
 
   useEffect(() => {
     const handleScroll = () => {
@@ -26,10 +34,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between">
           {/* Logo */}
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-lg">Z</span>
-            </div>
-            <span className="text-xl font-bold text-white">Zenior</span>
+            <Image src="/images/logo.png" alt="Zenior" width={40} height={20}/>
           </div>
 
           {/* Navigation links */}
@@ -65,7 +70,10 @@ export default function Navbar() {
             <button className="hidden sm:block text-gray-300 hover:text-white transition-colors">
               로그인
             </button>
-            <button className="px-6 py-2 bg-white text-black font-semibold rounded-lg hover:bg-gray-100 transition-all hover:scale-105">
+            <button 
+              className="px-6 py-2 bg-white text-black font-semibold rounded-lg hover:bg-gray-100 transition-all hover:scale-105"
+              onClick={handleStart}
+            >
               시작하기
             </button>
           </div>
