@@ -3,7 +3,7 @@
 const SettingPage = () => {
   return (
     <div>
-      setting
+      settings
     </div>
   )
 }
