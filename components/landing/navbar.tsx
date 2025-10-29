@@ -10,7 +10,7 @@ export default function Navbar() {
   const router = useRouter()
 
   const handleStart = () => {
-    router.push('http://ssu.localhost:3000/projects')
+    router.push('http://localhost:3000/projects')
   }
 
   useEffect(() => {
