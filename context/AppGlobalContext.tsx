@@ -1,4 +1,4 @@
-import { useProject } from "@/hooks/useProject"
+import { useProject } from "@/hooks/project/useProject"
 import { Project } from "@/types/project"
 import { createContext, Dispatch, SetStateAction, useContext, useEffect, useState } from "react"
 
