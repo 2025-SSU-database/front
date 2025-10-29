@@ -7,7 +7,6 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ChatInput } from "@/components/ui/chat-input"
 
 const Layout = ({ children }: { children: React.ReactNode}) => {
-  const router = useRouter()
   const pathname = usePathname()
   const { projectId } = useParams<{projectId: string}>()
   
@@ -17,6 +16,7 @@ const Layout = ({ children }: { children: React.ReactNode}) => {
     { value: 'backlog', label: 'Backlog', href: `/projects/${projectId}/backlog` },
     { value: 'sprint', label: 'Sprint', href: `/projects/${projectId}/sprint` },
     { value: 'docs', label: 'Docs', href: `/projects/${projectId}/docs` },
+    { value: 'settings', label: 'Settings', href: `/projects/${projectId}/settings` },
   ]
   
   // 현재 페이지 mode 결정
@@ -29,13 +29,13 @@ const Layout = ({ children }: { children: React.ReactNode}) => {
     return 'home'
   }
   
-  const currentTab = getCurrentMode()
+  const currentTab = getCurrentMode() // TODO 작동 안함
   const isHome = pathname === `/projects/${projectId}`
 
   return (
     <div className="w-full h-full flex flex-col relative">
       <div className="flex justify-center">
-        <Tabs value={currentTab}>
+        <Tabs value={currentTab}> 
           <TabsList className="bg-transparent">
             {tabs.map(tab => (
               <Link key={tab.value} href={tab.href}>
