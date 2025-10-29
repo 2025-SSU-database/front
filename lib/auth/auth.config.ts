@@ -14,7 +14,8 @@ async function refreshAccessToken(token: any) {
       throw new Error('No refresh token found in Redis');
     }
 
-    const url = `${process.env.COGNITO_ISSUER}/oauth2/token`;
+    // OAuth token endpoint는 Cognito Domain 사용
+    const url = `${process.env.COGNITO_DOMAIN}/oauth2/token`;
     
     const response = await fetch(url, {
       method: 'POST',
