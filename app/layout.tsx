@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import QueryClientLayout from "../lib/queryClientLayout";
+import { Providers } from "./providers";
 
 import "./globals.css";
 
@@ -19,9 +19,9 @@ export default function RootLayout({
   return (
     <html lang="ko-KR">
       <body>
-        <QueryClientLayout>
+        <Providers>
           {children}
-        </QueryClientLayout>
+        </Providers>
       </body>
     </html>
   );
