@@ -10,7 +10,7 @@ import QueryClientLayout from '@/lib/queryClientLayout';
  * - SessionProvider: NextAuth 세션 관리
  * - QueryClientLayout: React Query 클라이언트
  */
-export function Providers({ children }: { children: React.ReactNode }) {
+const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
     <SessionProvider>
       <QueryClientLayout>
@@ -18,5 +18,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
       </QueryClientLayout>
     </SessionProvider>
   );
-}
+};
 
+export default Providers;
