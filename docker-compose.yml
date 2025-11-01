@@ -1,0 +1,48 @@
+services:
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    ports:
+      - "443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - ./certs:/etc/nginx/certs
+    depends_on:
+      - zenior
+      - redis
+    networks:
+      - appnet
+
+  zenior:
+    build: ./service
+    container_name: zenior
+    env_file:
+      - ./service/.env
+    environment:
+      - PORT=3000
+      - REDIS_URL=redis://redis:6379
+      - APP_ENV=${APP_ENV:-dev}  # 환경 변수로 설정, 기본값은 dev
+    expose:
+      - "3000"
+    depends_on:
+      - redis
+    networks:
+      - appnet
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - appnet
+
+networks:
+  appnet:
+    driver: bridge
+
+volumes:
+  redis-data:
