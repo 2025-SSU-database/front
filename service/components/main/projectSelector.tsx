@@ -14,29 +14,37 @@ import {
 import { Button } from "../ui/button"
 
 interface ProjectSelectorProps {
-  projectId: string
+  projectId?: string
   projectName?: string
 }
 
-export const ProjectSelector = ({ projectId, projectName = "Loading..." }: ProjectSelectorProps) => {
+export const ProjectSelector = ({ projectId, projectName }: ProjectSelectorProps) => {
   const router = useRouter()
 
   const handleViewAllProjects = () => {
     router.push('/projects')
   }
 
+  const displayName = projectName || (projectId ? "Loading..." : "프로젝트를 선택해주세요")
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="gap-2">
-          <span className="font-semibold">{projectName}</span>
+          <span className="text-sm text-muted-foreground">{displayName}</span>
           <ChevronDown className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-[250px]">
-        <DropdownMenuLabel>Current Project</DropdownMenuLabel>
-        <div className="px-2 pb-1 text-xs text-gray-500 truncate">{projectId}</div>
-        <DropdownMenuSeparator />
+        {projectId ? (
+          <>
+            <DropdownMenuLabel>Current Project</DropdownMenuLabel>
+            <div className="px-2 pb-1 text-xs text-muted-foreground truncate">{projectId}</div>
+            <DropdownMenuSeparator />
+          </>
+        ) : (
+          <DropdownMenuLabel>프로젝트를 선택해주세요</DropdownMenuLabel>
+        )}
         <DropdownMenuGroup>
           <DropdownMenuItem onClick={handleViewAllProjects}>
             View All Projects
