@@ -21,13 +21,12 @@ import { useAppGlobalContext } from "@/context/AppGlobalContext"
 
 interface GlobalNavigationProps {
   projectId?: string
-  projectName?: string
 }
 
-export const GlobalNavigation = ({ projectId, projectName }: GlobalNavigationProps) => {
+export const GlobalNavigation = ({ projectId }: GlobalNavigationProps) => {
   const router = useRouter()
   const { setTheme } = useTheme()
-  const { orgID } = useAppGlobalContext()
+  const { workspaceId } = useAppGlobalContext()
 
   const handleLogout = () => {
 
@@ -37,10 +36,10 @@ export const GlobalNavigation = ({ projectId, projectName }: GlobalNavigationPro
     <header className="w-full flex flex-row items-center justify-between px-6 py-3 sticky top-0 left-0 right-0 z-50 border-b bg-background">
       <div className="flex items-center gap-4">
         <WorkspaceSelector 
-          workspaceId={orgID} 
-          workspaceName={orgID}
+          workspaceId={workspaceId ?? 'workspace'} 
+          workspaceName={workspaceId ?? 'workspace'}
         />
-        <ProjectSelector projectId={projectId} projectName={projectName} />
+        <ProjectSelector projectId={projectId} />
       </div>
     
       <DropdownMenu>

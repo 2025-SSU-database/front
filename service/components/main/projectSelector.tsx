@@ -7,44 +7,44 @@ import {
   DropdownMenuContent, 
   DropdownMenuGroup, 
   DropdownMenuItem, 
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger 
 } from "../ui/dropdown-menu"
 import { Button } from "../ui/button"
+import { useAppGlobalContext } from "@/context/AppGlobalContext"
 
 interface ProjectSelectorProps {
   projectId?: string
-  projectName?: string
 }
 
-export const ProjectSelector = ({ projectId, projectName }: ProjectSelectorProps) => {
+export const ProjectSelector = ({ projectId }: ProjectSelectorProps) => {
   const router = useRouter()
 
-  const handleViewAllProjects = () => {
+  const { projects } = useAppGlobalContext()
+  const handleViewAllProjects = () => {``
     router.push('/projects')
   }
-
-  const displayName = projectName || (projectId ? "Loading..." : "프로젝트를 선택해주세요")
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="gap-2">
-          <span className="text-sm text-muted-foreground">{displayName}</span>
+          <span className="text-sm text-muted-foreground">{projects.get(projectId ?? '')?.name ?? '프로젝트를 선택해주세요'}</span>
           <ChevronDown className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-[250px]">
-        {projectId ? (
-          <>
-            <DropdownMenuLabel>Current Project</DropdownMenuLabel>
-            <div className="px-2 pb-1 text-xs text-muted-foreground truncate">{projectId}</div>
-            <DropdownMenuSeparator />
-          </>
-        ) : (
-          <DropdownMenuLabel>프로젝트를 선택해주세요</DropdownMenuLabel>
-        )}
+        {
+          [...projects].map(([key, value]) => (
+            <DropdownMenuItem key={key} onClick={() => router.push(`/projects/${key}`)}>
+              <div className="w-6 h-6 rounded bg-primary text-primary-foreground flex items-center justify-center text-xs font-medium">
+                {value.name.charAt(0)}
+              </div>
+              <div className="flex flex-col flex-1">
+                <span className="font-medium">{value.name}</span>
+              </div>
+            </DropdownMenuItem>
+          ))
+        } 
         <DropdownMenuGroup>
           <DropdownMenuItem onClick={handleViewAllProjects}>
             View All Projects

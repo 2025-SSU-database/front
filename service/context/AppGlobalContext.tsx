@@ -3,7 +3,7 @@ import { ProjectSummary } from "@/types/project"
 import { createContext, Dispatch, SetStateAction, useContext, useEffect, useState } from "react"
 
 interface AppGlobalContextType {
-  orgID: string
+  workspaceId: string
 
   projects: Map<string, ProjectSummary>
   selectedProjectID: string | null,
@@ -11,7 +11,7 @@ interface AppGlobalContextType {
   getSelectedProject: (projectID: string) => ProjectSummary
 }
 const initialState: AppGlobalContextType = {
-  orgID: 'id',
+  workspaceId: '',
 
   projects: new Map(),
   selectedProjectID: null,
@@ -21,14 +21,14 @@ const initialState: AppGlobalContextType = {
 
 const AppGlobalContext = createContext<AppGlobalContextType>(initialState)
 
-export const AppGlobalContextProvider = ({ children, orgID } : { children: React.ReactNode, orgID: string}) => {
+export const AppGlobalContextProvider = ({ children, workspaceId } : { children: React.ReactNode, workspaceId: string}) => {
 
   // state
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedProjectID, setSelectedProjectID] = useState<string | null>(null)
 
   //hooks
-  const { projects } = useProject(orgID)
+  const { projects } = useProject(workspaceId)
 
   const getSelectedProject = (projectID: string) => {
 
@@ -42,7 +42,7 @@ export const AppGlobalContextProvider = ({ children, orgID } : { children: React
   }
   
   const value = {
-    orgID,
+    workspaceId,
     projects: projects.data ?? new Map(),
     selectedProjectID,
     setSelectedProjectID,
