@@ -4,17 +4,30 @@ export interface Project {
   id: string
   name: string;
   description?: string;
-  teams: Team[];
-  PRD_ID: string
-
+  poId: string;
+  startDate: ISODateString;
+  endDate: ISODateString;
+  projectDocumentId: string;
   createdAt: ISODateString;
+  updatedAt: ISODateString;
 }
 
-export interface ProjectPayload {
+export interface ProjectSummary {
   id: string
   name: string;
+  updatedAt: ISODateString;
+}
+
+export interface ProjectCreatePayload {
+  name: string;
   description?: string;
-  teams: Team[];
-  PRD_ID: string
+  PRD_ID: string;
+}
+
+export interface ProjectUpdatePayload {
+  id: string
+  name?: string;
+  description?: string;
+  PRD_ID?: string;
 }
 

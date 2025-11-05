@@ -4,6 +4,7 @@ import { useParams, usePathname } from "next/navigation"
 import Link from "next/link"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ChatInput } from "@/components/ui/chat-input"
+import { useMemo } from "react"
 
 const Layout = ({ children }: { children: React.ReactNode}) => {
   const pathname = usePathname()
@@ -20,15 +21,21 @@ const Layout = ({ children }: { children: React.ReactNode}) => {
   
   // 현재 페이지 mode 결정
   const getCurrentMode = () => {
-    if (pathname === `/projects/${projectId}`) return 'home'
-    if (pathname.includes('/project')) return 'project'
-    if (pathname.includes('/backlog')) return 'backlog'
-    if (pathname.includes('/sprint')) return 'sprint'
-    if (pathname.includes('/docs')) return 'docs'
-    return 'home'
+    let currentMode = "home"
+
+    if (pathname === `/projects/${projectId}`) currentMode = 'home'
+    else {
+      if (pathname.includes('/project')) currentMode = 'project'
+      if (pathname.includes('/backlog')) currentMode = 'backlog'
+      if (pathname.includes('/sprint')) currentMode = 'sprint'
+      if (pathname.includes('/docs')) currentMode = 'docs'
+      if (pathname.includes('/settings')) currentMode = 'settings'
+    }
+
+    return currentMode
   }
   
-  const currentTab = getCurrentMode() // TODO 작동 안함
+  const currentTab = useMemo(() => getCurrentMode(), [pathname]) // TODO 작동 안함
 
   return (
     <div className="w-full h-full flex flex-col relative">
