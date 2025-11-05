@@ -114,6 +114,7 @@ export const authOptions: NextAuthOptions = {
       if (!isAuthEnabled()) {
         // 더미 사용자 정보로 토큰 생성 (최초 로그인 시)
         console.log("token", token);
+        
         if (!token.userId) {
           const dummyUser = getDummyUser();
           const dummyWorkspace = getDummyWorkspace();

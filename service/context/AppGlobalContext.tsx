@@ -1,14 +1,14 @@
 import { useProject } from "@/hooks/project/useProject"
-import { Project } from "@/types/project"
+import { ProjectSummary } from "@/types/project"
 import { createContext, Dispatch, SetStateAction, useContext, useEffect, useState } from "react"
 
 interface AppGlobalContextType {
   orgID: string
 
-  projects: Map<string, Project>
+  projects: Map<string, ProjectSummary>
   selectedProjectID: string | null,
   setSelectedProjectID: Dispatch<SetStateAction<string | null>>
-  getSelectedProject: (projectID: string) => Project
+  getSelectedProject: (projectID: string) => ProjectSummary
 }
 const initialState: AppGlobalContextType = {
   orgID: 'id',
@@ -16,7 +16,7 @@ const initialState: AppGlobalContextType = {
   projects: new Map(),
   selectedProjectID: null,
   setSelectedProjectID: () => {},
-  getSelectedProject: (projectID: string) => ({} as Project)
+  getSelectedProject: (projectID: string) => ({} as ProjectSummary)
 }
 
 const AppGlobalContext = createContext<AppGlobalContextType>(initialState)

@@ -1,7 +1,5 @@
 'use client'
 
-import Image from "next/image"
-import Link from "next/link"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { 
   DropdownMenu,
@@ -15,9 +13,11 @@ import {
   DropdownMenuSubTrigger
 } from "../ui/dropdown-menu"
 import { ProjectSelector } from "./projectSelector"
+import { WorkspaceSelector } from "./workspaceSelector"
 import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import { Sun, Moon, Monitor } from "lucide-react"
+import { useAppGlobalContext } from "@/context/AppGlobalContext"
 
 interface GlobalNavigationProps {
   projectId?: string
@@ -27,26 +27,26 @@ interface GlobalNavigationProps {
 export const GlobalNavigation = ({ projectId, projectName }: GlobalNavigationProps) => {
   const router = useRouter()
   const { setTheme } = useTheme()
+  const { orgID } = useAppGlobalContext()
 
   const handleLogout = () => {
 
   }
+
   return (
-    <header className="w-full flex flex-row items-center justify-between px-4 py-2 sticky top-0 left-0 right-0 z-50">
-      <div className="flex items-center gap-3">
-        <Link href="/projects">
-          <Image src="/images/logo.png" alt="Zenior" width={40} height={20}/>
-        </Link>
-        {projectId && (
-          <ProjectSelector projectId={projectId} projectName={projectName} />
-        )}
+    <header className="w-full flex flex-row items-center justify-between px-6 py-3 sticky top-0 left-0 right-0 z-50 border-b bg-background">
+      <div className="flex items-center gap-4">
+        <WorkspaceSelector 
+          workspaceId={orgID} 
+          workspaceName={orgID}
+        />
+        <ProjectSelector projectId={projectId} projectName={projectName} />
       </div>
     
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Avatar className="cursor-pointer">
-            <AvatarImage src="https://github.com/shadcn.png" />
-            <AvatarFallback>Z</AvatarFallback>
+            <AvatarFallback>CN</AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
