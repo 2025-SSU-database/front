@@ -12,6 +12,16 @@ export interface Project {
   updatedAt: ISODateString;
 }
 
+export interface ProjectDocument {
+  id: string
+  name: string
+  description?: string
+  authorId: string
+  content: string
+  createdAt: ISODateString;
+  updatedAt: ISODateString;
+}
+
 export interface ProjectSummary {
   id: string
   name: string;
