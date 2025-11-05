@@ -2,12 +2,11 @@
  * 환경 설정 유틸리티
  * 
  * 환경별 설정:
- * - localhost: 앱만 실행, 인증 없음, 더미 데이터 사용, Redis 비활성화
- * - dev (zenior.test): Docker Compose로 실행, HTTPS, 인증 가능, Redis 활성화
- * - prod (zenior.me): 배포 환경, HTTPS, 인증 가능, Redis 활성화
+ * - dev: localhost (서브도메인 사용 안함), Docker 미사용, 인증 활성화, Redis 선택적
+ * - prod: 배포 환경, HTTPS, 서브도메인 사용, Docker 사용, 인증 활성화, Redis 활성화
  */
 
-export type AppEnv = 'localhost' | 'dev' | 'prod';
+export type AppEnv = 'dev' | 'prod';
 
 /**
  * 현재 앱 환경 반환
@@ -16,7 +15,7 @@ export type AppEnv = 'localhost' | 'dev' | 'prod';
 export function getAppEnv(): AppEnv {
   const appEnv = process.env.APP_ENV as AppEnv;
   
-  if (appEnv && ['localhost', 'dev', 'prod'].includes(appEnv)) {
+  if (appEnv && ['dev', 'prod'].includes(appEnv)) {
     return appEnv;
   }
   
@@ -25,15 +24,8 @@ export function getAppEnv(): AppEnv {
     return 'prod';
   }
   
-  // 기본값은 localhost (개발 환경)
-  return 'localhost';
-}
-
-/**
- * 현재 환경이 localhost인지 확인
- */
-export function isLocalhostEnv(): boolean {
-  return getAppEnv() === 'localhost';
+  // 기본값은 dev (개발 환경)
+  return 'dev';
 }
 
 /**
@@ -52,19 +44,18 @@ export function isProdEnv(): boolean {
 
 /**
  * 인증이 활성화되어 있는지 확인
- * localhost 환경에서는 인증이 비활성화됨
+ * dev, prod 모든 환경에서 인증 활성화
  */
 export function isAuthEnabled(): boolean {
-  console.log(isLocalhostEnv() ? "[warn] This envinorment is local. NOT FOR PRODUCTION OR STAGING" : "");
-  return !isLocalhostEnv();
+  return true;
 }
 
 /**
  * Redis가 활성화되어 있는지 확인
- * localhost 환경에서는 Redis가 비활성화됨
+ * REDIS_URL 환경 변수가 있으면 활성화
  */
 export function isRedisEnabled(): boolean {
-  return !isLocalhostEnv();
+  return !!process.env.REDIS_URL;
 }
 
 /**
@@ -74,13 +65,11 @@ export function getRootDomain(): string {
   const env = getAppEnv();
   
   switch (env) {
-    case 'localhost':
-      const port = process.env.PORT || process.env.NEXT_PUBLIC_PORT || '3000';
-      return `localhost:${port}`;
     case 'dev':
-      return process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'zenior.test';
+      const port = process.env.PORT || process.env.NEXT_PUBLIC_PORT || '3000';
+      return process.env.NEXT_PUBLIC_ROOT_DOMAIN || `localhost:${port}`;
     case 'prod':
-      return 'zenior.me';
+      return process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'zenior.me';
     default:
       const defaultPort = process.env.PORT || process.env.NEXT_PUBLIC_PORT || '3000';
       return `localhost:${defaultPort}`;
@@ -94,10 +83,11 @@ export function getProtocol(): 'http' | 'https' {
   const env = getAppEnv();
   
   switch (env) {
-    case 'localhost':
-      return 'http';
     case 'dev':
+      // dev 환경: localhost 사용, http
+      return 'http';
     case 'prod':
+      // prod 환경: 배포 시 https
       return 'https';
     default:
       return 'http';

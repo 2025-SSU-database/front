@@ -7,20 +7,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { protocol, rootDomain } from '@/lib/utils/host';
 
-/**
- * localhost 환경 확인 (클라이언트 사이드)
- */
-function isLocalhostEnvClient(): boolean {
-  if (typeof window === 'undefined') return false;
-  return window.location.hostname === 'localhost:3000';
-}
-
 const ClientLogin = () => {
   const { login, isLoading, isAuthenticated, session } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl') || '/projects';
-  const isLocalhost = isLocalhostEnvClient();
 
   useEffect(() => {
     console.log(isLoading, isAuthenticated, session);
@@ -71,16 +62,12 @@ const ClientLogin = () => {
 
         <div className="space-y-4">
           <Button onClick={login} disabled={isLoading} className="w-full" size="lg">
-            {isLoading ? '로그인 중...' : isLocalhost ? '더미 세션으로 로그인' : 'AWS Cognito로 로그인'}
+            {isLoading ? '로그인 중...' : 'AWS Cognito로 로그인'}
           </Button>
         </div>
 
         <div className="text-center text-sm text-gray-600">
-          <p>
-            {isLocalhost 
-              ? 'localhost 환경에서는 더미 세션으로 로그인됩니다.'
-              : '로그인 버튼을 클릭하면 AWS Cognito 인증 페이지로 이동합니다.'}
-          </p>
+          <p>로그인 버튼을 클릭하면 AWS Cognito 인증 페이지로 이동합니다.</p>
         </div>
       </Card>
     </div>

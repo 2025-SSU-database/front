@@ -1,7 +1,7 @@
 import { withAuth } from 'next-auth/middleware';
 import { NextResponse } from 'next/server';
 import { extractSubdomainFromHost } from '@/lib/utils/host';
-import { isLocalhostEnv, getRootDomain as getRootDomainFromEnv, getProtocol as getProtocolFromEnv } from '@/lib/utils/env';
+import { getRootDomain as getRootDomainFromEnv, getProtocol as getProtocolFromEnv } from '@/lib/utils/env';
 
 export default withAuth(
   function middleware(req) {
@@ -11,11 +11,13 @@ export default withAuth(
     const currentHost = req.headers.get('host') || '';
     const subdomain = extractSubdomainFromHost(currentHost);
     const currentUrl = req.nextUrl;
-    
-    // localhost 환경: 인증 체크를 건너뛰고 바로 통과
-    if (isLocalhostEnv()) {
-      return NextResponse.next();
-    }
+
+    console.log("subdomain", subdomain);
+    console.log("currentHost", currentHost);
+    console.log("isLandingPage", isLandingPage);
+    console.log("isLoginPage", isLoginPage);
+    console.log("currentUrl", currentUrl);
+    console.log("token", token);
     
     // dev/prod 환경: 실제 인증 로직
     const proto = getProtocolFromEnv();
@@ -50,11 +52,12 @@ export default withAuth(
         }
       }
       
-      // 워크스페이스 정보가 있으면 해당 서브도메인으로 리다이렉트
+      // localhost가 아닌 경우에만 워크스페이스 서브도메인으로 리다이렉트
+      const isLocalhost = currentHost.includes('localhost');
       const workspace = token.workspace as { id: string; subdomain: string; name?: string } | undefined;
       console.log("workspace", workspace);
 
-      if (workspace?.subdomain) {
+      if (workspace?.subdomain && !isLocalhost) {
         console.log("subdomain", workspace.subdomain);
         const targetSubdomain = workspace.subdomain;
         const targetHost = `${targetSubdomain}.${rootDom}`;
@@ -71,15 +74,31 @@ export default withAuth(
       return NextResponse.redirect(new URL('/projects', req.url));
     }
 
-    // 랜딩 페이지 접근 시: 로그인 상태면 워크스페이스로 리다이렉트
+    // 랜딩 페이지 접근 시: localhost가 아니고 로그인 상태면 워크스페이스로 리다이렉트
     if (isLandingPage && token && !subdomain) {
+      const isLocalhost = currentHost.includes('localhost');
       const workspace = token.workspace as { id: string; subdomain: string; name?: string } | undefined;
-      if (workspace?.subdomain) {
+      
+      if (workspace?.subdomain && !isLocalhost) {
         const targetHost = `${workspace.subdomain}.${rootDom}`;
         const targetUrl = `${proto}://${targetHost}/projects`;
+
         console.log('🔄 랜딩 페이지에서 워크스페이스로 리다이렉트:', targetUrl);
+        
         return NextResponse.redirect(targetUrl);
       }
+      
+      // localhost인 경우 프로젝트 페이지로 이동
+      if (isLocalhost) {
+        console.log('🔄 localhost 랜딩 페이지에서 프로젝트 페이지로 리다이렉트');
+        return NextResponse.redirect(new URL('/projects', req.url));
+      }
+    }
+
+    // 서브도메인이 있는 경우 랜딩페이지 접근 금지
+    if (isLandingPage && subdomain) {
+      console.log('❌ 서브도메인 상태에서 랜딩페이지 접근 시도 - 프로젝트 페이지로 리다이렉트');
+      return NextResponse.redirect(new URL('/projects', req.url));
     }
 
     return NextResponse.next();
@@ -88,11 +107,6 @@ export default withAuth(
     callbacks: {
       // 인증이 필요한지 판단하는 함수
       authorized: ({ token, req }) => {
-        // localhost 환경: 항상 인증 통과 (더미 세션 사용)
-        if (isLocalhostEnv()) {
-          return true;
-        }
-        
         const pathname = req.nextUrl.pathname;
         const currentHost = req.headers.get('host') || '';
         const subdomain = extractSubdomainFromHost(currentHost);

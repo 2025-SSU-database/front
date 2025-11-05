@@ -28,7 +28,7 @@ const Layout = async ({ children }: { children: React.ReactNode}) => {
 
   return (
     <div className="w-full">
-      <ClientLayout orgID={subdomain}>
+      <ClientLayout workspaceId={subdomain}>
         {children}
       </ClientLayout>
     </div>
