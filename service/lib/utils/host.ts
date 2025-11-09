@@ -10,15 +10,17 @@ export const rootDomain = getRootDomain();
  * @returns 서브도메인 또는 null
  * 
  * 지원하는 형식:
- * - localhost: 서브도메인 사용하지 않음 (항상 null 반환)
+ * - zenior.test: 서브도메인 사용하지 않음 (null 반환, 루트 도메인)
+ * - acme.zenior.test: 개발 환경 서브도메인 ("acme" 반환)
  * - prod: workspace.zenior.me -> "workspace"
  * - preview: tenant---branch-name.vercel.app -> "tenant"
  */
 export const extractSubdomainFromHost = (host: string): string | null => {
   const hostname = host.split(':')[0];
+  const rootDomainFormatted = rootDomain.split(':')[0];
   
-  // localhost는 서브도메인 사용 안함
-  if (hostname === 'localhost' || hostname.includes('.localhost')) {
+  // 루트 도메인 확인 (zenior.test 또는 zenior.me)
+  if (hostname === rootDomainFormatted) {
     return null;
   }
 
@@ -37,10 +39,7 @@ export const extractSubdomainFromHost = (host: string): string | null => {
     return parts.length > 0 ? parts[0] : null;
   }
 
-  // Fallback to rootDomain-based detection
-  const rootDomainFormatted = rootDomain.split(':')[0];
-
-  // Regular subdomain detection
+  // Regular subdomain detection (zenior.test 또는 zenior.me 기반)
   const isSubdomain =
     hostname !== rootDomainFormatted &&
     hostname.endsWith(`.${rootDomainFormatted}`);
