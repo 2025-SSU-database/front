@@ -21,7 +21,7 @@ export const ProjectSelector = ({ projectId }: ProjectSelectorProps) => {
 
   const { projects } = useAppGlobalContext()
   const handleViewAllProjects = () => {
-    router.push('/projects')
+    router.push('/workspace')
   }
 
   return (
@@ -35,7 +35,7 @@ export const ProjectSelector = ({ projectId }: ProjectSelectorProps) => {
       <DropdownMenuContent align="start" className="w-[250px]">
         {
           [...projects].map(([key, value]) => (
-            <DropdownMenuItem key={key} onClick={() => router.push(`/projects/${key}`)}>
+            <DropdownMenuItem key={key} onClick={() => router.push(`/workspace/${key}`)}>
               <div className="w-6 h-6 rounded bg-primary text-primary-foreground flex items-center justify-center text-xs font-medium">
                 {value.name.charAt(0)}
               </div>

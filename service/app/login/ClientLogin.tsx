@@ -11,7 +11,7 @@ const ClientLogin = () => {
   const { login, isLoading, isAuthenticated, session } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') || '/projects';
+  const callbackUrl = searchParams.get('callbackUrl') || '/workspace';
 
   useEffect(() => {
     console.log('🔍 ClientLogin - 상태 확인:', {
