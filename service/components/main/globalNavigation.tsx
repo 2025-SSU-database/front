@@ -18,6 +18,7 @@ import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import { Sun, Moon, Monitor } from "lucide-react"
 import { useAppGlobalContext } from "@/context/AppGlobalContext"
+import { useAuth } from "@/hooks/auth/useAuth"
 
 interface GlobalNavigationProps {
   projectId?: string
@@ -27,9 +28,10 @@ export const GlobalNavigation = ({ projectId }: GlobalNavigationProps) => {
   const router = useRouter()
   const { setTheme } = useTheme()
   const { workspaceId } = useAppGlobalContext()
-
+  const { logout } = useAuth()
+  
   const handleLogout = () => {
-
+    logout()
   }
 
   return (

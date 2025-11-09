@@ -2,7 +2,7 @@
  * 환경 설정 유틸리티
  * 
  * 환경별 설정:
- * - dev: localhost (서브도메인 사용 안함), Docker 미사용, 인증 활성화, Redis 선택적
+ * - dev: zenior.test (서브도메인 사용), Docker 미사용, 인증 활성화, Redis 선택적
  * - prod: 배포 환경, HTTPS, 서브도메인 사용, Docker 사용, 인증 활성화, Redis 활성화
  */
 
@@ -67,12 +67,13 @@ export function getRootDomain(): string {
   switch (env) {
     case 'dev':
       const port = process.env.PORT || process.env.NEXT_PUBLIC_PORT || '3000';
-      return process.env.NEXT_PUBLIC_ROOT_DOMAIN || `localhost:${port}`;
+      // 환경 변수가 없으면 zenior.test 사용 (쿠키 공유를 위해)
+      return process.env.NEXT_PUBLIC_ROOT_DOMAIN || `zenior.test:${port}`;
     case 'prod':
       return process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'zenior.me';
     default:
       const defaultPort = process.env.PORT || process.env.NEXT_PUBLIC_PORT || '3000';
-      return `localhost:${defaultPort}`;
+      return `zenior.test:${defaultPort}`;
   }
 }
 
@@ -84,8 +85,8 @@ export function getProtocol(): 'http' | 'https' {
   
   switch (env) {
     case 'dev':
-      // dev 환경: localhost 사용, http
-      return 'http';
+      // dev 환경: zenior.test 사용, https (mkcert 사용)
+      return 'https';
     case 'prod':
       // prod 환경: 배포 시 https
       return 'https';

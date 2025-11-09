@@ -11,3 +11,12 @@ export interface Workspace {
   name: string
   type: WorkspaceType
 }
+
+export interface WorkspaceProfile {
+  id: string
+  name: string
+  subdomain: string
+  role: 'OWNER' | 'ADMIN' | 'MEMBER' | 'GUEST'
+  createdAt: string
+  updatedAt: string
+}

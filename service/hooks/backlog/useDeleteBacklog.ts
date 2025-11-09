@@ -6,8 +6,6 @@ const deleteBacklog = async (backlogId: number): Promise<void> => {
   
   // 임시 더미 구현 (실제로는 아무것도 안 함)
   console.log('Delete backlog:', backlogId)
-}
-
 export const useDeleteBacklog = (projectId: string) => {
   const queryClient = useQueryClient()
 

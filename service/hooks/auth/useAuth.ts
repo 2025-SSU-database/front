@@ -30,15 +30,38 @@ export function useAuth() {
    * Cognito 로그인 (모든 환경에서 실제 인증 사용)
    */
   const login = async () => {
-    await signIn('cognito');
+    await signIn('cognito', { redirect: false });
   };
 
   /**
    * 로그아웃
+   * 환경에 따라 루트 도메인으로 리디렉트
+   * - dev: zenior.test
+   * - prod: zenior.me
    */
   const logout = async () => {
-    await signOut({ 
-      callbackUrl: '/',
+    // 현재 호스트에서 루트 도메인 추론
+    const currentHost = window.location.hostname;
+    const protocol = window.location.protocol;
+    
+    // 개발 환경: zenior.test
+    // 배포 환경: zenior.me
+    let rootDomain: string;
+    if (currentHost.includes('zenior.test')) {
+      const port = window.location.port || '3000';
+      rootDomain = `zenior.test:${port}`;
+    } else if (currentHost.includes('zenior.me')) {
+      rootDomain = 'zenior.me';
+    } else {
+      // 기본값 (개발 환경)
+      const port = window.location.port || '3000';
+      rootDomain = `zenior.test:${port}`;
+    }
+    
+    const rootUrl = `${protocol}//${rootDomain}/`;
+    
+    await signOut({
+      callbackUrl: rootUrl,
       redirect: true,
     });
   };

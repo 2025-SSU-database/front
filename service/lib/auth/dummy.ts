@@ -7,7 +7,7 @@ import type { Organization } from '@/types/organization';
 export function getDummyWorkspace(): Organization {
   return {
     id: 'workspace-id',
-    subdomain: 'workspace',
+    subdomain: 'acme',
     name: 'Default Workspace',
   };
 }
