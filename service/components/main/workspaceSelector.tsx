@@ -68,10 +68,6 @@ export const WorkspaceSelector = ({ workspaceId, workspaceName }: WorkspaceSelec
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push('/workspaces')}>
-          모든 워크스페이스 보기
-        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

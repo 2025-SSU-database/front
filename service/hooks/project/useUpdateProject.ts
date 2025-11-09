@@ -15,8 +15,10 @@ const updateProject = async (payload: ProjectUpdatePayload): Promise<Project> =>
     id: payload.id,
     name: payload.name || 'Updated Project Name',
     description: payload.description || 'Updated Description',
-    PRD_ID: payload.PRD_ID || 'prd_updated',
-    teams: [],
+    projectDocumentId: payload.projectDocumentId || 'prd_updated',
+    poId: payload.poId || 'po_updated',
+    startDate: payload.startDate || '2025-01-01',
+    endDate: payload.endDate || '2025-01-01',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   }

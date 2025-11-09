@@ -15,7 +15,7 @@ interface NavigationSuggestion {
 interface ChatInputProps {
   mode: ChatMode
   disable: boolean
-  handleSubmit: () => any
+  handleSubmit: () => void
 }
 
 export const ChatInput = ({ 

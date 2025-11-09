@@ -229,12 +229,9 @@ export default function ProjectSettingsPage() {
   // 메인 UI 렌더링
   return (
     <div className="h-screen bg-white flex flex-col">
-      {/* 메인 콘텐츠 영역 */}
-      {/* 사이드바와 메인 콘텐츠를 나란히 배치합니다. */}
       <div className="flex flex-1 overflow-hidden">
         {/* 왼쪽 사이드바 */}
         <aside className="w-[124px] bg-[#f5f5f5] border-r border-black/10 flex flex-col items-center gap-4 py-6">
-          <div className="size-6 rounded-full border border-black/10" aria-hidden />
           <nav className="flex flex-col gap-2 w-full px-3">
             {settingMenuItems.map(({ id, label, icon: Icon }) => (
               <Button
@@ -251,11 +248,9 @@ export default function ProjectSettingsPage() {
             ))}
           </nav>
         </aside>
-
-        {/* 메인 콘텐츠 영역 */}
         <main className="flex-1 overflow-auto">
 
-          <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-16 px-12 py-14">
+          <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-16">
             {activeSection === 'general' ? (
               <section className="flex flex-col gap-10">
                 <header className="flex flex-col gap-4">

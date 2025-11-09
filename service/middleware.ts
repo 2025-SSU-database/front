@@ -60,7 +60,7 @@ export default withAuth(
       if(effectiveToken) {
         // 워크스페이스에 접속하면 루트로 이동 못함.
         if(currentUrl.pathname === '/') {
-          return NextResponse.redirect(new URL('/projects', req.url));
+          return NextResponse.redirect(new URL('/workspace', req.url));
         }
         
         console.log('🔄 로그인이 된 상태라면 프로젝트 페이지로 이동');

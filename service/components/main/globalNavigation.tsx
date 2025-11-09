@@ -35,7 +35,7 @@ export const GlobalNavigation = ({ projectId }: GlobalNavigationProps) => {
   }
 
   return (
-    <header className="w-full flex flex-row items-center justify-between px-6 py-3 sticky top-0 left-0 right-0 z-50 border-b bg-background">
+    <header className="w-full flex flex-row items-center justify-between px-6 py-3 border-b bg-background">
       <div className="flex items-center gap-4">
         <WorkspaceSelector 
           workspaceId={workspaceId ?? 'workspace'} 

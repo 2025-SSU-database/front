@@ -16,8 +16,10 @@ const createProject = async (payload: ProjectCreatePayload): Promise<Project> =>
     id: `project_${Date.now()}`, // 임시 ID
     name: payload.name,
     description: payload.description,
-    PRD_ID: payload.PRD_ID,
-    teams: [], // 생성 시에는 빈 팀 배열
+    projectDocumentId: payload.projectDocumentId,
+    poId: payload.poId,
+    startDate: payload.startDate,
+    endDate: payload.endDate,
     createdAt: now,
     updatedAt: now,
   }

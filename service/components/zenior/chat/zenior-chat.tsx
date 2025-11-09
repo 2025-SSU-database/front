@@ -4,10 +4,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { CircleArrowUp } from "lucide-react"
 import { useState } from "react"
 
-interface ZeniorChatProps {
-}
-
-export const ZeniorChat = ({  }: ZeniorChatProps) => {
+export const ZeniorChat = () => {
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState([
     { type: 'user', text: '오늘 주요 업무 사항 알려줘' },

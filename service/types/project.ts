@@ -31,13 +31,19 @@ export interface ProjectSummary {
 export interface ProjectCreatePayload {
   name: string;
   description?: string;
-  PRD_ID: string;
+  projectDocumentId: string;
+  poId: string;
+  startDate: ISODateString;
+  endDate: ISODateString;
 }
 
 export interface ProjectUpdatePayload {
   id: string
   name?: string;
   description?: string;
-  PRD_ID?: string;
+  projectDocumentId?: string;
+  poId?: string;
+  startDate?: ISODateString;
+  endDate?: ISODateString;
 }
 
