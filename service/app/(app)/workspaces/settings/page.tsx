@@ -43,6 +43,7 @@ export default function WorkspaceSettingsPage() {
   const params = useParams<{ workspaceId?: string }>()
   const { workspaceId: contextWorkspaceId } = useAppGlobalContext()
   const workspaceId = params?.workspaceId ?? contextWorkspaceId ?? ''
+
   const { user } = useAuth()
 
   const sectionParam = searchParams?.get('section')
@@ -128,25 +129,6 @@ export default function WorkspaceSettingsPage() {
 
   return (
     <div className="flex h-screen flex-col bg-white">
-      <header className="flex items-center justify-between border-b border-black/10 px-5 py-3.5">
-        <div className="flex items-center gap-3.5">
-          <div className="flex size-10 items-center justify-center rounded-lg bg-[#eaeaea] text-sm font-medium tracking-[0.07px] text-black">
-            {workspaceInitials}
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="whitespace-nowrap text-base text-black">{workspace.name}</span>
-            <ChevronDown className="size-6 shrink-0 text-black/50" />
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="whitespace-nowrap text-base text-black/50">프로젝트를 선택해주세요</span>
-            <ChevronDown className="size-6 shrink-0 text-black/50" />
-          </div>
-        </div>
-        <Avatar className="size-10">
-          <AvatarFallback className="bg-[#f5f5f5] text-sm font-medium text-black">{userInitials}</AvatarFallback>
-        </Avatar>
-      </header>
-
       <div className="flex flex-1 overflow-hidden">
         <aside className="flex w-[124px] flex-col items-center gap-4 border-r border-black/10 bg-[#f5f5f5] py-6">
           <div className="size-6 rounded-full border border-black/10" aria-hidden />

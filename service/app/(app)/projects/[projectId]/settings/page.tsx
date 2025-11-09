@@ -229,42 +229,6 @@ export default function ProjectSettingsPage() {
   // 메인 UI 렌더링
   return (
     <div className="h-screen bg-white flex flex-col">
-      {/* 상단 헤더 영역 */}
-      {/* 워크스페이스 정보와 사용자 아바타를 표시합니다. */}
-      <header className="bg-white border-b border-black/10 flex items-center justify-between px-5 py-3.5">
-        <div className="flex items-center gap-3.5">
-          {/* 워크스페이스 아바타 */}
-          {/* 워크스페이스 이름의 이니셜을 표시하는 원형 아바타 */}
-          <div className="size-10 rounded-lg bg-[#eaeaea] flex items-center justify-center shrink-0">
-            <span className="text-sm font-medium text-black tracking-[0.07px]">
-              {getWorkspaceInitials(workspaceId || 'WS')}
-            </span>
-          </div>
-
-          {/* 워크스페이스 이름 및 드롭다운 아이콘 */}
-          {/* 워크스페이스 이름을 표시하고 드롭다운 아이콘을 통해 워크스페이스 선택 기능을 제공합니다. */}
-          <div className="flex items-center gap-3">
-            <span className="text-base font-normal text-black whitespace-nowrap">워크스페이스 이름</span>
-            <ChevronDown className="size-6 text-black/50 shrink-0" />
-          </div>
-
-          {/* 프로젝트 선택 영역 */}
-          {/* 현재 선택된 프로젝트를 표시하거나 프로젝트를 선택하라는 메시지를 표시합니다. */}
-          <div className="flex items-center gap-3">
-            <span className="text-base font-normal text-black/50 whitespace-nowrap">프로젝트를 선택해주세요</span>
-            <ChevronDown className="size-6 text-black/50 shrink-0" />
-          </div>
-        </div>
-
-        {/* 사용자 아바타 */}
-        {/* 현재 로그인한 사용자의 이니셜을 표시하는 원형 아바타 */}
-        <Avatar className="size-10 shrink-0">
-          <AvatarFallback className="bg-[#f5f5f5] text-black text-sm font-medium">
-            {getUserInitials()}
-          </AvatarFallback>
-        </Avatar>
-      </header>
-
       {/* 메인 콘텐츠 영역 */}
       {/* 사이드바와 메인 콘텐츠를 나란히 배치합니다. */}
       <div className="flex flex-1 overflow-hidden">
@@ -290,25 +254,6 @@ export default function ProjectSettingsPage() {
 
         {/* 메인 콘텐츠 영역 */}
         <main className="flex-1 overflow-auto">
-          {/* 상단 탭 네비게이션 */}
-          <div className="border-b border-black/10 flex items-center justify-center gap-2.5 px-4 py-2.5">
-            {['프로젝트', '백로그', '스프린트', '회의록', '설정'].map((tabLabel) => {
-              const isActive = tabLabel === '설정'
-              return (
-                <Button
-                  key={tabLabel}
-                  variant="ghost"
-                  className={`rounded-lg px-2.5 py-2 text-sm font-normal ${
-                    isActive ? 'bg-[#e3e3e3]' : 'bg-transparent'
-                  } border border-black/10 h-auto`}
-                >
-                  <span className={`text-sm font-normal ${isActive ? 'text-black' : 'text-black'}`}>
-                    {tabLabel}
-                  </span>
-                </Button>
-              )
-            })}
-          </div>
 
           <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-16 px-12 py-14">
             {activeSection === 'general' ? (
