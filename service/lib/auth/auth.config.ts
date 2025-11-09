@@ -6,10 +6,6 @@ import type { Organization } from '@/types/organization';
 import { getAppEnv, getProtocol } from '@/lib/utils/env';
 import { fetchUserWorkspace, getDummyWorkspace } from './dummy';
 
-/**
- * Refresh Access Token using Cognito Refresh Token from Redis
- * prod 환경에서만 사용
- */
 async function refreshAccessToken(token: JWT) {
   // dev 환경에서는 토큰 갱신 사용 안함 - 재로그인 필요
   if (getAppEnv() === 'dev') {
@@ -80,7 +76,6 @@ async function refreshAccessToken(token: JWT) {
 
 export const authOptions: NextAuthOptions = {
   providers: [
-    // 모든 환경에서 Cognito Provider 사용
     CognitoProvider({
       clientId: process.env.COGNITO_CLIENT_ID!,
       clientSecret: process.env.COGNITO_CLIENT_SECRET!,
@@ -101,79 +96,114 @@ export const authOptions: NextAuthOptions = {
   },
   
   callbacks: {
-    /**
-     * JWT Callback
-     * - dev: Access Token만 사용 (만료 시 재로그인)
-     * - prod: Refresh Token을 Redis에 저장하고 자동 갱신
-     */
     async jwt({ token, user, account, trigger }) {
       const isProd = getAppEnv() === 'prod';
 
+      console.log('🟢 JWT Callback 호출됨');
+      console.log('  - trigger:', trigger);
+      console.log('  - hasUser:', !!user);
+      console.log('  - hasAccount:', !!account);
+      console.log('  - currentToken:', {
+        userId: token?.userId,
+        hasAccessToken: !!token?.accessToken,
+        expiresAt: token?.accessTokenExpires ? new Date(token.accessTokenExpires).toISOString() : null,
+      });
+
       // 초기 로그인 시
       if (account && user) {
-        // prod 환경: Refresh Token을 Redis에 저장
+        console.log('🆕 초기 로그인 처리 중...');
+        
         if (account.refresh_token && isProd) {
           try {
             await storeRefreshToken(user.id, account.refresh_token);
-            console.log('✅ Refresh token stored in Redis (prod)');
+            console.log('✅ Refresh Token 저장 완료 (Redis)');
           } catch (error) {
             console.error('❌ Failed to store refresh token in Redis:', error);
           }
         } else if (account.refresh_token) {
-          console.log('⚠️ Refresh token not stored - dev environment (re-login on expiry)');
+          console.log('⚠️ 개발환경에서는 재발급 토큰을 사용하지 않습니다.');
         }
 
-        // 사용자의 워크스페이스 정보 가져오기
+        // TODO: 사용자의 워크스페이스 정보 가져오기
         const workspace = await fetchUserWorkspace(account.access_token);
-        
-        console.log('Workspace:', workspace);
+      
 
         // JWT에는 Access Token만 저장
-        return {
+        const newToken = {
           ...token,
           accessToken: account.access_token,
           accessTokenExpires: account.expires_at! * 1000,
           userId: user.id,
           workspace: workspace || getDummyWorkspace(), // fallback to dummy
         };
+        
+        console.log('✅ JWT 토큰 생성 완료:', {
+          userId: newToken.userId,
+          workspace: newToken.workspace?.subdomain,
+          expiresAt: new Date(newToken.accessTokenExpires).toISOString(),
+        });
+        
+        return newToken;
       }
 
       // Access token이 아직 유효한 경우
       if (token.accessTokenExpires && Date.now() < (token.accessTokenExpires as number)) {
+        console.log('✅ Access Token 아직 유효함');
         return token;
       }
 
-      // Access token 만료 시
-      // prod: Redis에서 Refresh Token 가져와서 자동 갱신
-      // dev: 재로그인 필요 (에러 반환)
       if (token.accessTokenExpires) {
         if (isProd) {
           console.log('🔄 Access token expired, refreshing... (prod)');
         } else {
-          console.log('⚠️ Access token expired - re-login required (dev)');
+          console.log('⚠️ 개발 환경에서는 재발급 토큰을 사용하지 않습니다. 다시 로그인해주세요.');
         }
         return refreshAccessToken(token);
       }
 
+      console.log('⚠️ JWT Callback: 토큰 정보 없음');
       return token;
     },
     
-    /**
-     * Session Callback
-     * - 클라이언트에 전달할 세션 정보 구성
-     * - 보안을 위해 민감한 토큰은 클라이언트에 노출하지 않음
-     */
     async session({ session, token }) {
+      // 가장 먼저 로그 출력 (호출 여부 확인)
+      console.log('🔵🔵🔵 Session Callback 호출됨 🔵🔵🔵');
+      console.log('  - session:', {
+        user: session?.user,
+        expires: session?.expires,
+      });
+      console.log('  - token:', {
+        userId: token?.userId,
+        workspace: token?.workspace,
+        error: token?.error,
+        hasAccessToken: !!token?.accessToken,
+        tokenKeys: token ? Object.keys(token) : [],
+      });
+
       if (token) {
+        // JWT 토큰의 정보를 세션에 매핑
         session.user.id = token.userId as string;
         session.error = token.error as string | undefined;
         session.workspace = token.workspace as Organization | undefined;
         
-        // accessToken은 클라이언트에 노출하지 않음
-        // 필요시 서버 컴포넌트에서 getServerSession()으로 접근
+        console.log('✅ Session 업데이트 완료:', {
+          userId: session.user.id,
+          workspace: session.workspace?.subdomain,
+          error: session.error,
+        });
+      } else {
+        console.log('⚠️ Session Callback: token이 없습니다');
       }
       
       return session;
+    },
+    
+    // 리디렉션 제어: 로그인 후 리디렉션만 제어
+    async redirect({ url, baseUrl }) {
+      console.log('🔄 Redirect Callback 호출됨:', { url, baseUrl });
+  
+      console.log('✅ Redirect Callback: 원래 URL로 진행 (미들웨어가 처리):', url);
+      return url;
     },
   },
   
@@ -191,17 +221,15 @@ export const authOptions: NextAuthOptions = {
   // 쿠키 설정
   cookies: {
     sessionToken: {
-      name: `${getAppEnv() === 'prod' ? '__Secure-' : ''}next-auth.session-token`,
+      name: getAppEnv() === 'prod' 
+        ? "__Secure-next-auth.session-token" 
+        : "next-auth.session-token",
       options: {
         httpOnly: true,
         sameSite: 'lax',
         path: '/',
-        // 쿠키 도메인 설정
-        // localhost: 도메인 설정 안함 (서브도메인 사용 안함)
-        // prod 환경: .zenior.me (HTTPS, *.zenior.me 서브도메인 공유)
-        domain: getAppEnv() === 'prod' ? '.zenior.me' : undefined,
-        // prod 환경에서만 secure (HTTPS)
-        secure: getProtocol() === 'https',
+        domain: getAppEnv() === 'prod' ? '.zenior.me' : '.zenior.test',
+        secure: true,
       },
     },
   },
