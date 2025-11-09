@@ -2,21 +2,20 @@
 
 import { useParams, usePathname } from "next/navigation"
 import Link from "next/link"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ChatInput } from "@/components/ui/chat-input"
 import { useMemo } from "react"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { Home } from "lucide-react"
 
 const Layout = ({ children }: { children: React.ReactNode}) => {
   const pathname = usePathname()
   const { projectId } = useParams<{projectId: string}>()
   
   const tabs = [
-    { value: 'home', label: 'Home', href: `/projects/${projectId}` },
-    { value: 'project', label: 'Project', href: `/projects/${projectId}/project` },
-    { value: 'backlog', label: 'Backlog', href: `/projects/${projectId}/backlog` },
-    { value: 'sprint', label: 'Sprint', href: `/projects/${projectId}/sprint` },
-    { value: 'docs', label: 'Docs', href: `/projects/${projectId}/docs` },
-    { value: 'settings', label: 'Settings', href: `/projects/${projectId}/settings` },
+    { value: 'home', label: 'Home', href: `/projects/${projectId}`, icon: Home },
+    { value: 'project', label: '프로젝트', href: `/projects/${projectId}/project` },
+    { value: 'backlog', label: '백로그', href: `/projects/${projectId}/backlog` },
+    { value: 'sprint', label: '스프린트', href: `/projects/${projectId}/sprint` },
+    { value: 'docs', label: '회의록', href: `/projects/${projectId}/docs` },
   ]
   
   // 현재 페이지 mode 결정
@@ -35,33 +34,35 @@ const Layout = ({ children }: { children: React.ReactNode}) => {
     return currentMode
   }
   
-  const currentTab = useMemo(() => getCurrentMode(), [pathname]) // TODO 작동 안함
+  const currentTab = useMemo(() => getCurrentMode(), [pathname])
 
   return (
-    <div className="w-full h-full flex flex-col relative">
-      <div className="flex justify-center">
-        <Tabs value={currentTab}> 
-          <TabsList className="bg-transparent">
+    <div className="w-full h-full overflow-hidden flex">
+      <div className="w-full h-full overflow-hidden">
+        <div className="h-full flex flex-col overflow-hidden bg-white">
+          {/* 탭 네비게이션 */}
+          <div className="flex justify-center items-center gap-2 p-3 border-b flex-shrink-0">
             {tabs.map(tab => (
               <Link key={tab.value} href={tab.href}>
-                <TabsTrigger value={tab.value}>
-                  {tab.label}
-                </TabsTrigger>
+                <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors ${
+                  currentTab === tab.value 
+                    ? 'border-gray-300 bg-white' 
+                    : 'border-transparent hover:bg-gray-50'
+                }`}>
+                  {tab.icon && <tab.icon className="w-4 h-4" />}
+                  <span className="text-sm">{tab.label}</span>
+                </div>
               </Link>
             ))}
-          </TabsList>
-        </Tabs>
-      </div>
-      <div className="flex-1 pb-20">
-        {children}
-      </div>
-      
-      {/* 항상 하단에 고정된 ChatInput */}
-      <div className="fixed bottom-0 left-0 right-0 flex justify-center pb-10">
-        <ChatInput 
-          mode={currentTab as 'home' | 'project' | 'backlog' | 'sprint' | 'docs'}
-          projectId={projectId}
-        />
+          </div>
+
+          {/* 콘텐츠 영역 */}
+          <ScrollArea className="flex-1 min-h-0">
+            <div className="p-6">
+              {children}
+            </div>
+          </ScrollArea>
+        </div>
       </div>
     </div>
   )

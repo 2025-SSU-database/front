@@ -14,10 +14,15 @@ interface NavigationSuggestion {
 
 interface ChatInputProps {
   mode: ChatMode
-  projectId: string
+  disable: boolean
+  handleSubmit: () => any
 }
 
-export const ChatInput = ({ mode, projectId }: ChatInputProps) => {
+export const ChatInput = ({ 
+  mode, 
+  handleSubmit, 
+  disable 
+}: ChatInputProps) => {
   const router = useRouter()
   const [input, setInput] = useState('')
   const [navigationSuggestion, setNavigationSuggestion] = useState<NavigationSuggestion | null>(null)
@@ -30,31 +35,6 @@ export const ChatInput = ({ mode, projectId }: ChatInputProps) => {
     docs: "문서 관련 질문을 입력하세요",
   }
 
-  const handleSubmit = async () => {
-    if (!input.trim()) return
-    
-    // TODO: AI API 호출
-    // 임시로 간단한 로직으로 페이지 이동 제안 시뮬레이션
-    const lowerInput = input.toLowerCase()
-    
-    if (mode !== 'home' && (lowerInput.includes('전체') || lowerInput.includes('오늘 업무'))) {
-      setNavigationSuggestion({
-        message: "전체 업무를 확인하려면 Home으로 이동하시겠어요?",
-        targetPath: `/projects/${projectId}`,
-        label: "Home으로 이동"
-      })
-    } else if (mode !== 'project' && (lowerInput.includes('프로젝트') || lowerInput.includes('진행률'))) {
-      setNavigationSuggestion({
-        message: "프로젝트 정보를 확인하려면 Project로 이동하시겠어요?",
-        targetPath: `/projects/${projectId}/project`,
-        label: "Project로 이동"
-      })
-    } else {
-      // 일반 답변 처리
-      console.log(`[${mode}] 질문:`, input)
-    }
-  }
-
   const handleNavigate = () => {
     if (navigationSuggestion) {
       router.push(navigationSuggestion.targetPath)
@@ -64,18 +44,22 @@ export const ChatInput = ({ mode, projectId }: ChatInputProps) => {
   }
 
   return (
-    <div className="w-full max-w-[380px]">
+    <div className="w-full">
       <div className="w-full flex flex-row items-center border-2 border-gray-500 rounded-full px-5 py-3">
         <input 
           type="text" 
-          className="flex-1 outline-none" 
+          className="flex-1 outline-none bg-transparent" 
           placeholder={placeholders[mode]}
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+          onKeyDown={(e) => e.key === 'Enter' && !disable && handleSubmit()}
+          disabled={disable}
         />
-        <div className="cursor-pointer" onClick={handleSubmit}>
-          <CircleArrowUp size={24}/>
+        <div 
+          className={`cursor-pointer ${disable ? 'text-gray-500 cursor-not-allowed' : 'text-black'}`}
+          onClick={handleSubmit}
+        >
+          <CircleArrowUp size={24} />
         </div>
       </div>
       

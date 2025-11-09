@@ -20,7 +20,7 @@ export const ProjectSelector = ({ projectId }: ProjectSelectorProps) => {
   const router = useRouter()
 
   const { projects } = useAppGlobalContext()
-  const handleViewAllProjects = () => {``
+  const handleViewAllProjects = () => {
     router.push('/projects')
   }
 
