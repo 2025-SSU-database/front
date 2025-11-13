@@ -3,8 +3,8 @@ import CognitoProvider from 'next-auth/providers/cognito';
 import { storeRefreshToken, getRefreshToken } from '@/lib/redis/client';
 import type { JWT } from 'next-auth/jwt';
 import type { Organization } from '@/types/organization';
-import { getAppEnv, getProtocol } from '@/lib/utils/env';
-import { fetchUserWorkspace, getDummyWorkspace } from './dummy';
+import { getAppEnv } from '@/lib/utils/env';
+import { getUserProfile } from '../api/user/server';
 
 async function refreshAccessToken(token: JWT) {
   // dev 환경에서는 토큰 갱신 사용 안함 - 재로그인 필요
@@ -80,6 +80,7 @@ export const authOptions: NextAuthOptions = {
       clientId: process.env.COGNITO_CLIENT_ID!,
       clientSecret: process.env.COGNITO_CLIENT_SECRET!,
       issuer: process.env.COGNITO_ISSUER!,
+      checks: ['nonce'], // Cognito nonce 검증 활성화
       authorization: {
         params: {
           scope: 'openid email',
@@ -124,32 +125,118 @@ export const authOptions: NextAuthOptions = {
           console.log('⚠️ 개발환경에서는 재발급 토큰을 사용하지 않습니다.');
         }
 
-        // TODO: 사용자의 워크스페이스 정보 가져오기
-        const workspace = await fetchUserWorkspace(account.access_token);
-      
+        // TODO: 사용자의 정보 가져오기
+        try {
+          const userProfile = await getUserProfile(account.access_token);
 
-        // JWT에는 Access Token만 저장
-        const newToken = {
-          ...token,
-          accessToken: account.access_token,
-          accessTokenExpires: account.expires_at! * 1000,
-          userId: user.id,
-          workspace: workspace || getDummyWorkspace(), // fallback to dummy
-        };
-        
-        console.log('✅ JWT 토큰 생성 완료:', {
-          userId: newToken.userId,
-          workspace: newToken.workspace?.subdomain,
-          expiresAt: new Date(newToken.accessTokenExpires).toISOString(),
-        });
-        
-        return newToken;
-      }
+          if(!userProfile) {
+            throw new Error('User profile not found');
+          }
+
+          console.log('🔍 User Profile:', userProfile);
+          
+          // 사용자 프로필이 있는 경우 정상 처리
+          // JWT에는 Access Token만 저장
+          const newToken: JWT = {
+            ...token,
+            accessToken: account.access_token,
+            accessTokenExpires: account.expires_at! * 1000,
+            userId: user.id,
+            subdomain: userProfile.subdomain,
+            needsSignup: false,
+          };
+          
+          console.log('✅ JWT 토큰 생성 완료:', {
+            userId: newToken.userId,
+            workspace: newToken.workspace,
+            expiresAt: newToken.accessTokenExpires ? new Date(newToken.accessTokenExpires).toISOString() : null,
+          });
+          
+          return newToken;
+        } catch (error: any) {
+          // 404 에러인 경우 회원가입이 필요함
+          if (error?.code === 'USER_NOT_FOUND' || error?.status === 404) {
+            console.log('⚠️ 사용자 프로필을 찾을 수 없음 (404) - 회원가입 필요');
+            
+            // JWT에 needsSignup 플래그 설정
+            const newToken: JWT = {
+              ...token,
+              accessToken: account.access_token,
+              accessTokenExpires: account.expires_at! * 1000,
+              userId: user.id,
+              needsSignup: true,
+            };
+            
+            console.log('✅ JWT 토큰 생성 완료 (회원가입 필요):', {
+              userId: newToken.userId,
+              needsSignup: newToken.needsSignup,
+              expiresAt: newToken.accessTokenExpires ? new Date(newToken.accessTokenExpires).toISOString() : null,
+            });
+            
+            return newToken;
+          }
+          // 다른 에러인 경우 throw
+          throw error;
+        }
+      } 
 
       // Access token이 아직 유효한 경우
       if (token.accessTokenExpires && Date.now() < (token.accessTokenExpires as number)) {
         console.log('✅ Access Token 아직 유효함');
-        return token;
+      
+        // TODO: 사용자의 정보 가져오기
+        try {
+          const userProfile = await getUserProfile(token.accessToken);
+
+          if(!userProfile) {
+            throw new Error('User profile not found');
+          }
+
+          console.log('🔍 User Profile:', userProfile);
+          
+          // 사용자 프로필이 있는 경우 정상 처리
+          // JWT에는 Access Token만 저장
+          const newToken: JWT = {
+            ...token,
+            accessToken: token.accessToken,
+            accessTokenExpires: token.accessTokenExpires,
+            userId: token.userId,
+            subdomain: userProfile.subdomain,
+            needsSignup: false,
+          };
+          
+          console.log('✅ JWT 토큰 생성 완료:', {
+            userId: newToken.userId,
+            workspace: newToken.workspace,
+            expiresAt: newToken.accessTokenExpires ? new Date(newToken.accessTokenExpires).toISOString() : null,
+          });
+          
+          return newToken;
+        } catch (error: any) {
+          // 404 에러인 경우 회원가입이 필요함
+          if (error?.code === 'USER_NOT_FOUND' || error?.status === 404) {
+            console.log('⚠️ 사용자 프로필을 찾을 수 없음 (404) - 회원가입 필요');
+            
+            // JWT에 needsSignup 플래그 설정
+            const newToken: JWT = {
+              ...token,
+              accessToken: token.accessToken,
+              accessTokenExpires: token.accessTokenExpires,
+              userId:token.userId,
+              needsSignup: true,
+            };
+            
+            console.log('✅ JWT 토큰 생성 완료 (회원가입 필요):', {
+              userId: newToken.userId,
+              needsSignup: newToken.needsSignup,
+              expiresAt: newToken.accessTokenExpires ? new Date(newToken.accessTokenExpires).toISOString() : null,
+            });
+            
+            return newToken;
+          }
+          // 다른 에러인 경우 throw
+          throw error;
+        }
       }
 
       if (token.accessTokenExpires) {
@@ -183,14 +270,10 @@ export const authOptions: NextAuthOptions = {
       if (token) {
         // JWT 토큰의 정보를 세션에 매핑
         session.user.id = token.userId as string;
+        session.user.subdomain = token.subdomain as string | undefined;
         session.error = token.error as string | undefined;
-        session.workspace = token.workspace as Organization | undefined;
-        
-        console.log('✅ Session 업데이트 완료:', {
-          userId: session.user.id,
-          workspace: session.workspace?.subdomain,
-          error: session.error,
-        });
+        session.needsSignup = token.needsSignup as boolean | undefined;
+        session.accessToken = token.accessToken as string | undefined;
       } else {
         console.log('⚠️ Session Callback: token이 없습니다');
       }

@@ -4,11 +4,11 @@ import QueryClientLayout from '@/lib/queryClientLayout';
 import { AppGlobalContextProvider } from '@/context/AppGlobalContext';
 import { SessionProvider } from 'next-auth/react';
 
-const Providers = ({ children, workspaceId }: { children: React.ReactNode, workspaceId: string }) => {
+const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
     <SessionProvider>
       <QueryClientLayout>
-        <AppGlobalContextProvider workspaceId={workspaceId}>
+        <AppGlobalContextProvider>
           {children}
         </AppGlobalContextProvider>
       </QueryClientLayout>

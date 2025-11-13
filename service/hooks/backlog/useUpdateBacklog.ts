@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
 import { Backlog, BacklogUpdatePayload } from "@/types/backlog"
 
 const updateBacklog = async (payload: BacklogUpdatePayload): Promise<Backlog> => {
@@ -34,9 +35,13 @@ export const useUpdateBacklog = (projectId: string) => {
       queryClient.invalidateQueries({ queryKey: ['backlog', data.id] })
       // 백로그 리스트도 무효화하여 리스트 업데이트
       queryClient.invalidateQueries({ queryKey: ['backlogs', projectId] })
+      toast.success("백로그가 수정되었습니다")
     },
     onError: (error) => {
       console.error('Failed to update backlog:', error)
+      toast.error("백로그 수정에 실패했습니다", {
+        description: error.message || "알 수 없는 오류가 발생했습니다"
+      })
     },
   })
 }

@@ -7,26 +7,27 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 
 const Layout = ({ children }: { children: React.ReactNode}) => {
   const pathname = usePathname()
-  const { projectId } = useParams<{projectId: string}>()
+  const { workspaceId, projectId } = useParams<{workspaceId: string, projectId: string}>()
+  
+  const basePath = `/workspace/${workspaceId}/project/${projectId}`
   
   const tabs = [
-    { value: 'project', label: '프로젝트', href: `/workspace/${projectId}` },
-    { value: 'backlog', label: '백로그', href: `/workspace/${projectId}/backlog` },
-    { value: 'sprint', label: '스프린트', href: `/workspace/${projectId}/sprint` },
-    { value: 'docs', label: '회의록', href: `/workspace/${projectId}/docs` },
-    { value: 'settings', label: '설정', href: `/workspace/${projectId}/settings` }
+    { value: 'project', label: '프로젝트', href: basePath },
+    { value: 'backlog', label: '백로그', href: `${basePath}/backlog` },
+    { value: 'sprint', label: '스프린트', href: `${basePath}/sprint` },
+    { value: 'docs', label: '회의록', href: `${basePath}/docs` },
+    { value: 'settings', label: '설정', href: `${basePath}/settings` }
   ]
   
   // 현재 페이지 mode 결정
   const getCurrentMode = () => {
-    let currentMode = "project"
-    if (pathname.includes('/')) currentMode = 'project'
-    if (pathname.includes('/backlog')) currentMode = 'backlog'
-    if (pathname.includes('/sprint')) currentMode = 'sprint'
-    if (pathname.includes('/docs')) currentMode = 'docs'
-    if (pathname.includes('/settings')) currentMode = 'settings'
-
-    return currentMode
+    // 더 구체적인 경로부터 체크 (순서 중요)
+    if (pathname.includes('/settings')) return 'settings'
+    if (pathname.includes('/docs')) return 'docs'
+    if (pathname.includes('/sprint')) return 'sprint'
+    if (pathname.includes('/backlog')) return 'backlog'
+    // 기본값: 프로젝트 메인 페이지
+    return 'project'
   }
   
   const currentTab = useMemo(() => getCurrentMode(), [pathname])

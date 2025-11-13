@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
 import { Doc, DocUpdatePayload, DocType } from "@/types/doc"
 
 const updateDoc = async (payload: DocUpdatePayload): Promise<Doc> => {
@@ -32,9 +33,13 @@ export const useUpdateDoc = (projectId: string) => {
       queryClient.invalidateQueries({ queryKey: ['doc', data.id] })
       // 문서 리스트도 무효화하여 리스트 업데이트
       queryClient.invalidateQueries({ queryKey: ['docs', projectId] })
+      toast.success("문서가 수정되었습니다")
     },
     onError: (error) => {
       console.error('Failed to update doc:', error)
+      toast.error("문서 수정에 실패했습니다", {
+        description: error.message || "알 수 없는 오류가 발생했습니다"
+      })
     },
   })
 }

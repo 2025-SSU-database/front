@@ -6,13 +6,15 @@ import { useBacklogs } from "@/hooks/backlog/useBacklogs"
 import { BacklogSummary } from "@/types/backlog"
 import { useParams } from "next/navigation"
 import { useState, useRef, useEffect } from "react"
-import { X } from 'lucide-react'
+import { X, Plus } from 'lucide-react'
 import {
   ResizablePanelGroup,
   ResizablePanel,
   ResizableHandle,
 } from '@/components/ui/resizable'
 import { ImperativePanelHandle } from 'react-resizable-panels'
+import { Button } from "@/components/ui/button"
+import { CreateBacklogSheet } from "@/components/backlog/CreateBacklogSheet"
 
 
 const BacklogItem = ({ 
@@ -40,10 +42,11 @@ const BacklogItem = ({
 
 const Page = () => {
   const [selectedBacklogId, setSelectedBacklogId] = useState<number | null>(null)
+  const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false)
   const sidebarRef = useRef<ImperativePanelHandle>(null)
-  const { projectId } = useParams<{projectId: string}>()
+  const { workspaceId, projectId } = useParams<{workspaceId: string, projectId: string}>()
   
-  const { data: backlogs } = useBacklogs(projectId || '')
+  const { data: backlogs } = useBacklogs(workspaceId, projectId)
   
   const selectedBacklog = backlogs?.find(b => b.id === selectedBacklogId)
 
@@ -69,29 +72,40 @@ const Page = () => {
 
 
   if (!projectId) return <div> select project </div>
-  if (!backlogs || backlogs.length === 0) return <div> 처리할 백로그가 없어요 </div>
 
   return (
-    <ResizablePanelGroup direction="horizontal" className="h-full w-full">
-      {/* 왼쪽 백로그 리스트 */}
-      <ResizablePanel defaultSize={100} minSize={30}>
-        <div className="h-full p-6">
-          <ScrollArea className="h-[calc(100vh-200px)]">
-            {backlogs.length > 0 && (
-              <div className="space-y-2">
-                {backlogs.map((backlog) => (
-                  <BacklogItem
-                    key={backlog.id}
-                    backlog={backlog}
-                    isSelected={selectedBacklog?.id === backlog.id}
-                    onClick={() => handleBacklogClick(backlog.id)}
-                  />
-                ))}
-              </div>
-            )}
-          </ScrollArea>
-        </div>
-      </ResizablePanel>
+    <>
+      <ResizablePanelGroup direction="horizontal" className="h-full w-full">
+        {/* 왼쪽 백로그 리스트 */}
+        <ResizablePanel defaultSize={100} minSize={30}>
+          <div className="h-full p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h1 className="text-2xl font-bold">백로그</h1>
+              <Button onClick={() => setIsCreateSheetOpen(true)}>
+                <Plus className="w-4 h-4 mr-2" />
+                백로그 생성
+              </Button>
+            </div>
+            <ScrollArea className="h-[calc(100vh-200px)]">
+              {backlogs && backlogs.length > 0 ? (
+                <div className="space-y-2">
+                  {backlogs.map((backlog) => (
+                    <BacklogItem
+                      key={backlog.id}
+                      backlog={backlog}
+                      isSelected={selectedBacklog?.id === backlog.id}
+                      onClick={() => handleBacklogClick(backlog.id)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center text-gray-500 py-8">
+                  처리할 백로그가 없어요
+                </div>
+              )}
+            </ScrollArea>
+          </div>
+        </ResizablePanel>
 
       <ResizableHandle className={selectedBacklog ? '' : 'hidden'} />
       <ResizablePanel
@@ -138,13 +152,8 @@ const Page = () => {
                   </div>
 
                   <div>
-                    <label className="text-sm font-medium text-gray-500">Assigned User ID</label>
-                    <p className="mt-1">{selectedBacklog.assignedUserId || 'Empty'}</p>
-                  </div>
-
-                  <div>
-                    <label className="text-sm font-medium text-gray-500">Assigned Sprint ID</label>
-                    <p className="mt-1">{selectedBacklog.assignedSprintId || 'Empty'}</p>
+                    <label className="text-sm font-medium text-gray-500">Created By</label>
+                    <p className="mt-1">{selectedBacklog.createdBy.name || 'Empty'}</p>
                   </div>
 
                   <div>
@@ -173,6 +182,16 @@ const Page = () => {
         </div>
       </ResizablePanel>
     </ResizablePanelGroup>
+    
+    {workspaceId && projectId && (
+      <CreateBacklogSheet
+        open={isCreateSheetOpen}
+        onOpenChange={setIsCreateSheetOpen}
+        workspaceId={workspaceId}
+        projectId={projectId}
+      />
+    )}
+    </>
   )
 }
 

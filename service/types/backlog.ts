@@ -1,3 +1,5 @@
+import { User } from "next-auth"
+
 export const BacklogStatusType = {
   TODO: "TODO",
   IN_PROGRESS: "IN_PROGRESS",
@@ -10,26 +12,30 @@ export type BacklogStatus = (typeof BacklogStatusType)[keyof typeof BacklogStatu
 
 export interface BacklogSummary {
   id: number
+  projectId: number
   title: string
   status: BacklogStatus
   priority: number
-  assignedUserId: number
-  assignedSprintId: number
   updatedAt: ISODateString  // 리스트에서도 "1시간 전" 같은 표시용
+  createdBy: User
 }
 export interface Backlog extends BacklogSummary {
   description: string
   createdAt: ISODateString
   createUserId: number
+
 } 
+
+export interface CreateBacklogPayload {
+  workspaceId: number
+  projectId: number
+  payload: BacklogPayload
+}
 
 export interface BacklogPayload {
   title: string
   priority: number
-  status: BacklogStatus
   description: string
-  assignedSprintId: number
-  assignedUserId: number
 }
 
 export interface BacklogUpdatePayload {

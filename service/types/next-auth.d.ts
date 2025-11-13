@@ -24,16 +24,13 @@ declare module 'next-auth' {
       name?: string;
       /** 프로필 이미지 URL */
       image?: string;
+      /** 서브도메인 */
+      subdomain?: string;
     };
-    /** 워크스페이스 정보 */
-    workspace?: {
-      /** 워크스페이스 ID */
-      id: string;
-      /** 워크스페이스 서브도메인 */
-      subdomain: string;
-      /** 워크스페이스 이름 */
-      name?: string;
-    };
+    /** Access Token */
+    accessToken?: string;
+    /** 회원가입 필요 여부 */
+    needsSignup?: boolean;
   }
 
   /**
@@ -66,17 +63,12 @@ declare module 'next-auth/jwt' {
     accessTokenExpires?: number;
     /** 사용자 ID */
     userId?: string;
+    /** 워크스페이스 서브도메인 */
+    subdomain?: string;
     /** 토큰 갱신 에러 */
     error?: string;
-    /** 워크스페이스 정보 */
-    workspace?: {
-      /** 워크스페이스 ID */
-      id: string;
-      /** 워크스페이스 서브도메인 */
-      subdomain: string;
-      /** 워크스페이스 이름 */
-      name?: string;
-    };
+    /** 회원가입 필요 여부 */
+    needsSignup?: boolean;
     // Refresh Token은 Redis에 저장되므로 JWT에 포함하지 않음
   }
 }

@@ -1,7 +1,6 @@
 import { withAuth } from 'next-auth/middleware';
 import { NextResponse } from 'next/server';
-import { extractSubdomainFromHost } from '@/lib/utils/host';
-import { getRootDomain as getRootDomainFromEnv, getProtocol as getProtocolFromEnv } from '@/lib/utils/env';
+import { extractSubdomainFromHost, protocol, rootDomain } from '@/lib/utils/host';
 import { getToken } from 'next-auth/jwt';
 
 export default withAuth(
@@ -52,6 +51,10 @@ export default withAuth(
     if(!subdomain) { // 서브 도메인이 없는 경우
       if(effectiveToken) { // 로그인이 된 상태라면 사용자의 워크스페이스로 이동
         console.log('🔄 로그인이 된 상태라면 사용자의 워크스페이스로 이동');
+        console.log('🔍 subdomain:', subdomain);
+        const targetHost = `${subdomain}.${rootDomain}`;
+        const targetUrl = `${protocol}://${targetHost}/workspace`;
+        // return NextResponse.redirect(new URL(targetUrl, req.url));
 
       } else { // 사용자의 워크스페이스가 없다면 워크스페이스 생성 페이지로 이동
         console.log('🔄 로그인이 되지 않은 상태라면 루트 도메인 로그인으로 리다이렉트');

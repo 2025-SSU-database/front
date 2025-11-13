@@ -1,42 +1,25 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
 import { Project, ProjectUpdatePayload } from "@/types/project"
+import { updateProject } from "@/lib/api/project/client"
 
-const updateProject = async (payload: ProjectUpdatePayload): Promise<Project> => {
-  // TODO: API 호출로 교체
-  // const response = await fetch(`/api/projects/${payload.id}`, { 
-  //   method: 'PATCH', 
-  //   headers: { 'Content-Type': 'application/json' },
-  //   body: JSON.stringify(payload) 
-  // })
-  // return response.json()
-  
-  // 임시 더미 데이터 반환
-  return {
-    id: payload.id,
-    name: payload.name || 'Updated Project Name',
-    description: payload.description || 'Updated Description',
-    projectDocumentId: payload.projectDocumentId || 'prd_updated',
-    poId: payload.poId || 'po_updated',
-    startDate: payload.startDate || '2025-01-01',
-    endDate: payload.endDate || '2025-01-01',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  }
-}
-
-export const useUpdateProject = (orgID: string) => {
+export const useUpdateProject = (workspaceId: string, projectId: string) => {
   const queryClient = useQueryClient()
 
   return useMutation<Project, Error, ProjectUpdatePayload>({
-    mutationFn: updateProject,
+    mutationFn: (payload) => updateProject(workspaceId, projectId, payload),
     onSuccess: (data) => {
       // 특정 프로젝트 캐시 무효화
       queryClient.invalidateQueries({ queryKey: ['project', data.id] })
       // 프로젝트 리스트도 무효화하여 리스트 업데이트
-      queryClient.invalidateQueries({ queryKey: ['projects', orgID] })
+      queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] })
+      toast.success("프로젝트가 수정되었습니다")
     },
     onError: (error) => {
       console.error('Failed to update project:', error)
+      toast.error("프로젝트 수정에 실패했습니다", {
+        description: error.message || "알 수 없는 오류가 발생했습니다"
+      })
     },
   })
 }

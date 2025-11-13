@@ -1,7 +1,7 @@
 import { Team } from "./team"
 
 export interface Project {
-  id: string
+  id: number
   name: string;
   description?: string;
   poId: string;
@@ -13,7 +13,7 @@ export interface Project {
 }
 
 export interface ProjectDocument {
-  id: string
+  id: number
   name: string
   description?: string
   authorId: string
@@ -23,7 +23,7 @@ export interface ProjectDocument {
 }
 
 export interface ProjectSummary {
-  id: string
+  id: number
   name: string;
   updatedAt: ISODateString;
 }
@@ -31,14 +31,12 @@ export interface ProjectSummary {
 export interface ProjectCreatePayload {
   name: string;
   description?: string;
-  projectDocumentId: string;
-  poId: string;
   startDate: ISODateString;
   endDate: ISODateString;
 }
 
 export interface ProjectUpdatePayload {
-  id: string
+  id: number
   name?: string;
   description?: string;
   projectDocumentId?: string;

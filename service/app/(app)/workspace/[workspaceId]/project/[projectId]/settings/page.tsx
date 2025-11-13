@@ -37,8 +37,8 @@ export default function ProjectSettingsPage() {
   const { projectId } = useParams<{ projectId: string }>()
   const { workspaceId } = useAppGlobalContext()
   const { user } = useAuth()
-  const { data: project, isLoading: isLoadingProject } = useProjectDetail(projectId || '')
-  const updateProjectMutation = useUpdateProject(workspaceId || '')
+  const { data: project, isLoading: isLoadingProject } = useProjectDetail(workspaceId || '', projectId || '')
+  const updateProjectMutation = useUpdateProject(workspaceId || '', projectId || '')
   const deleteProjectMutation = useDeleteProject(workspaceId || '')
 
   const sectionParam = searchParams?.get('section')
@@ -110,7 +110,7 @@ export default function ProjectSettingsPage() {
       // 프로젝트 이름 업데이트 mutation 실행
       // mutateAsync는 Promise를 반환하므로 await를 사용하여 완료를 기다립니다.
       const updatedProject = await updateProjectMutation.mutateAsync({
-        id: projectId,
+        id: Number(projectId),
         name: projectName,
       })
       setProjectName(updatedProject.name)

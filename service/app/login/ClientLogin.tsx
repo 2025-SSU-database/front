@@ -18,32 +18,32 @@ const ClientLogin = () => {
       isLoading,
       isAuthenticated,
       hasSession: !!session,
-      sessionWorkspace: session?.workspace,
+      sessionSubdomain: session?.user?.subdomain,
       sessionUser: session?.user,
     });
 
     if (!isLoading && isAuthenticated && session) {
       console.log('✅ 로그인 완료');
       console.log("📋 callbackUrl:", callbackUrl);
-      
-      // 리디렉션은 제거됨 - 미들웨어나 다른 곳에서 처리하도록 함
-      // 현재 호스트가 localhost인 경우 (Cognito 콜백 후)
-      // const currentHost = window.location.host;
-      // const isLocalhost = currentHost.includes('localhost');
-      
-      // callbackUrl이 완전한 URL인 경우 (워크스페이스 직접 접속 후 로그인)
-      // if (callbackUrl.startsWith('http://') || callbackUrl.startsWith('https://')) {
-      //   console.log('🔄 완전한 URL로 리디렉션:', callbackUrl);
-      //   window.location.href = callbackUrl;
-      //   return;
-      // }
-      
-      // 워크스페이스 정보가 있으면 해당 서브도메인으로 리다이렉트
-      if (session.workspace?.subdomain) {
 
-        console.log("📋 session.workspace:", session.workspace);
+      // 회원가입이 필요한 경우 회원가입 페이지로 리다이렉트
+      if (session.needsSignup) {
+        console.log('🔄 회원가입이 필요한 경우 회원가입 페이지로 리디렉션');
+        router.push('/signup');
+        return;
+      }
+
+      // TODO 워크스페이스가 없는 경우 회원가입으로 진행
+      if (!session.user?.subdomain) {
+        console.log('🔄 워크스페이스가 없는 경우 회원가입으로 리디렉션');
+        router.push('/signup');
+        return;
+      }
+      
+      if (session.user?.subdomain) {
+        console.log("📋 session.user.subdomain:", session.user.subdomain);
         
-        const subdomain = session.workspace.subdomain;
+        const subdomain = session.user.subdomain;
         const targetHost = `${subdomain}.${rootDomain}`;
 
         // callbackUrl이 있으면 사용, 없으면 /projects

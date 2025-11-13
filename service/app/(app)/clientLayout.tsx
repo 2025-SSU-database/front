@@ -17,7 +17,6 @@ const MainPanel = ({ children }: { children: React.ReactNode }) => {
 }
 
 const ClientLayout = ({ children, workspaceId }: { children: React.ReactNode, workspaceId: string | null }) => {
-  const { projectId } = useParams<{projectId: string}>()
   const [chatPosition, setChatPosition] = useState<'left' | 'right'>('left')
 
   const toggleChatPosition = () => {
@@ -27,10 +26,8 @@ const ClientLayout = ({ children, workspaceId }: { children: React.ReactNode, wo
   if(!workspaceId && !isDevEnv()) return <div>잘못된 접근입니다.</div>
 
   return (
-    <Providers workspaceId={workspaceId ?? 'workspace'}>
-      <GlobalNavigation 
-        projectId={projectId} 
-      />
+    <Providers>
+      <GlobalNavigation />
       <ResizablePanelGroup direction="horizontal" className="h-full">
       {chatPosition === 'left' ? (
           <>

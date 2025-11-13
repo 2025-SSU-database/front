@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { WorkspaceProfile } from '@/types/workspace'
 import { useAuth } from '@/hooks/auth/useAuth'
+import { getUserWorkspaces } from '@/lib/api/workspace/client'
 
 const createInitialWorkspaceProfile = (workspaceId: string): WorkspaceProfile => ({
   id: workspaceId,
@@ -20,18 +21,14 @@ const getOrCreateWorkspaceProfile = (workspaceId: string) => {
   return mockWorkspaceProfiles.get(workspaceId)!
 }
 
-const fetchWorkspaceProfile = async (workspaceId: string): Promise<WorkspaceProfile> => {
-  await new Promise((resolve) => setTimeout(resolve, 150))
-  return { ...getOrCreateWorkspaceProfile(workspaceId) }
-}
-
-export const useWorkspaceProfile = (workspaceId: string) => {
+export const useWorkspaceProfile = () => {
   const { user } = useAuth()
 
-  return useQuery<WorkspaceProfile>({
-    queryKey: ['workspaceProfile', workspaceId],
-    queryFn: () => fetchWorkspaceProfile(workspaceId),
-    enabled: !!workspaceId && !!user,
+  console.log(user?.id, user)
+  return useQuery<WorkspaceProfile[]>({
+    queryKey: ['workspaces', user?.id],
+    queryFn: () => getUserWorkspaces(),
+    enabled: !!user?.id && !!user,
   })
 }
 

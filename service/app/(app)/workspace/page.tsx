@@ -1,30 +1,22 @@
 'use client'
 
-import { useProjects } from "@/hooks/project/useProject"
-import { useAppGlobalContext } from "@/context/AppGlobalContext"
-import { useRouter } from "next/navigation"
+import { useWorkspaceProfile } from "@/hooks/workspace/useWorkspaceProfile"
 
 const Page = () => {
-  const { workspaceId } = useAppGlobalContext()
-  const {projects} = useProjects(workspaceId)
+  const { data: workspaces } = useWorkspaceProfile()
 
-  const router = useRouter()
+  if(!workspaces) return <div>workspace loading</div>
 
-  const handleSelectProject = (projectId: string) => {
-    router.push(`/workspace/${projectId}`)
-  }
-
-  if(!projects.data) return <div>loading</div>
+  if(workspaces.length === 0) return <div>no workspaces</div>
 
   return (
     <div>
-      <div>
-        {[...projects.data].map(([key, value]) => (
-          <div key={key} onClick={() => handleSelectProject(key)}>{value.name}</div>
-        ))}
-      </div>
+      <h1>Workspace</h1>
+      {workspaces.map((workspace) => (
+        <div key={workspace.id}>{workspace.name}</div>
+      ))}
     </div>
   )
 }
 
-export default Page
+export default Page 

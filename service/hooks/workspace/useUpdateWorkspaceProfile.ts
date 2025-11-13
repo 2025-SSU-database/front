@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { WorkspaceProfile } from '@/types/workspace'
 import { getMockWorkspaceProfile, setMockWorkspaceProfile } from './useWorkspaceProfile'
 
@@ -46,6 +47,12 @@ export const useUpdateWorkspaceProfile = (workspaceId: string) => {
     mutationFn: (payload) => mutateWorkspaceProfile({ id: workspaceId, name: payload.name }),
     onSuccess: (data) => {
       queryClient.setQueryData(['workspaceProfile', workspaceId], data)
+      toast.success("워크스페이스가 수정되었습니다")
+    },
+    onError: (error) => {
+      toast.error("워크스페이스 수정에 실패했습니다", {
+        description: error.message || "알 수 없는 오류가 발생했습니다"
+      })
     },
   })
 }

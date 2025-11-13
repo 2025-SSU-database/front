@@ -1,40 +1,48 @@
 import { useProject } from "@/hooks/project/useProject"
-import { ProjectSummary } from "@/types/project"
+import { Project, ProjectSummary } from "@/types/project"
+import { useParams } from "next/navigation"
 import { createContext, Dispatch, SetStateAction, useContext, useEffect, useState } from "react"
 
 interface AppGlobalContextType {
   workspaceId: string
 
-  projects: Map<string, ProjectSummary>
-  selectedProjectID: string | null,
-  setSelectedProjectID: Dispatch<SetStateAction<string | null>>
-  getSelectedProject: (projectID: string) => ProjectSummary
+  projects: Project[]
+  selectedProjectID: number | null,
+  setSelectedProjectID: Dispatch<SetStateAction<number | null>>
+  getSelectedProject: (projectID: number) => Project
+
+  selectedWorkspaceID: string | null,
+  setSelectedWorkspaceID: Dispatch<SetStateAction<string | null>>
 }
 const initialState: AppGlobalContextType = {
   workspaceId: '',
 
-  projects: new Map(),
+  projects: [],
   selectedProjectID: null,
   setSelectedProjectID: () => {},
-  getSelectedProject: (projectID: string) => ({} as ProjectSummary)
+  getSelectedProject: (projectID: number) => ({} as Project),
+
+  selectedWorkspaceID: null,
+  setSelectedWorkspaceID: () => {}
 }
 
 const AppGlobalContext = createContext<AppGlobalContextType>(initialState)
 
-export const AppGlobalContextProvider = ({ children, workspaceId } : { children: React.ReactNode, workspaceId: string}) => {
-
+export const AppGlobalContextProvider = ({ children } : { children: React.ReactNode }) => {
+  const { workspaceId, projectId } = useParams<{workspaceId: string, projectId: string}>()
   // state
   const [loading, setLoading] = useState<boolean>(true);
-  const [selectedProjectID, setSelectedProjectID] = useState<string | null>(null)
+  const [selectedProjectID, setSelectedProjectID] = useState<number | null>(Number(projectId) ?? null)
+  const [selectedWorkspaceID, setSelectedWorkspaceID] = useState<string | null>(workspaceId ?? null)
 
   //hooks
   const { projects } = useProject(workspaceId)
 
-  const getSelectedProject = (projectID: string) => {
+  const getSelectedProject = (projectID: number) => {
 
     if(!projects.data) throw Error('project data were not load')
 
-    const project = projects.data.get(projectID)
+    const project = projects.data.find((value) => value.id === Number(projectID))
     
     if(!project) throw Error('project not found')
 
@@ -43,19 +51,21 @@ export const AppGlobalContextProvider = ({ children, workspaceId } : { children:
   
   const value = {
     workspaceId,
-    projects: projects.data ?? new Map(),
+    projects: projects.data ?? [],
     selectedProjectID,
     setSelectedProjectID,
-    getSelectedProject
+    getSelectedProject,
+    selectedWorkspaceID,
+    setSelectedWorkspaceID
   }
 
   useEffect(() => {
-    if(loading && projects.data) {
+    if(loading) {
       setLoading(false)
     }
   }, [projects.data])
 
-  if(loading) return <div>loading</div>
+  if(loading) return <div>app global context loading</div>
 
   return (
     <AppGlobalContext.Provider value={value}>

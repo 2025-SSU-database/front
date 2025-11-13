@@ -17,17 +17,11 @@ import { WorkspaceSelector } from "./workspaceSelector"
 import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import { Sun, Moon, Monitor } from "lucide-react"
-import { useAppGlobalContext } from "@/context/AppGlobalContext"
 import { useAuth } from "@/hooks/auth/useAuth"
 
-interface GlobalNavigationProps {
-  projectId?: string
-}
-
-export const GlobalNavigation = ({ projectId }: GlobalNavigationProps) => {
+export const GlobalNavigation = () => {
   const router = useRouter()
   const { setTheme } = useTheme()
-  const { workspaceId } = useAppGlobalContext()
   const { logout } = useAuth()
   
   const handleLogout = () => {
@@ -37,11 +31,8 @@ export const GlobalNavigation = ({ projectId }: GlobalNavigationProps) => {
   return (
     <header className="w-full flex flex-row items-center justify-between px-6 py-3 border-b bg-background">
       <div className="flex items-center gap-4">
-        <WorkspaceSelector 
-          workspaceId={workspaceId ?? 'workspace'} 
-          workspaceName={workspaceId ?? 'workspace'}
-        />
-        <ProjectSelector projectId={projectId} />
+        <WorkspaceSelector />
+        <ProjectSelector/>
       </div>
     
       <DropdownMenu>
