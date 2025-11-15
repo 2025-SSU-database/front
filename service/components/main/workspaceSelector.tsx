@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { ChevronDown, Plus } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { 
@@ -29,6 +29,22 @@ export const WorkspaceSelector = () => {
     setSelectedWorkspaceID(workspace.id)
     router.push(`/workspace/${workspace.id}`)
   }
+
+  const getInitials = useMemo(
+    () => (name: string): string => {
+      const words = name.trim().split(/\s+/)
+
+      if (words.length === 1) {
+        return words[0].slice(0, 2).toUpperCase()
+      }
+
+      return words
+        .slice(0, 2)
+        .map(word => word[0])
+        .join('')
+        .toUpperCase()
+
+  }, [selectedWorkspaceID])  
 
   // 로딩 중
   if (isLoading) {
@@ -63,7 +79,7 @@ export const WorkspaceSelector = () => {
       </>
     )
   }
-
+  
   return (
     <>
       <DropdownMenu>
@@ -115,17 +131,5 @@ export const WorkspaceSelector = () => {
       />
     </>
   )
-}
-
-function getInitials(name: string): string {
-  const words = name.trim().split(/\s+/)
-  if (words.length === 1) {
-    return words[0].slice(0, 2).toUpperCase()
-  }
-  return words
-    .slice(0, 2)
-    .map(word => word[0])
-    .join('')
-    .toUpperCase()
 }
 

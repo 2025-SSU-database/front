@@ -152,7 +152,7 @@ const ClientSignup = () => {
       });
 
       // 회원가입 완료 후 세션 새로고침
-      // window.location.reload();
+      window.location.reload();
     } catch (err) {
       console.error('회원가입 실패:', err);
       if (err instanceof Error) {

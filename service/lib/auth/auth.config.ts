@@ -114,7 +114,7 @@ export const authOptions: NextAuthOptions = {
       if (account && user) {
         console.log('🆕 초기 로그인 처리 중...');
         
-        if (account.refresh_token && isProd) {
+        if (account.refresh_token) {
           try {
             await storeRefreshToken(user.id, account.refresh_token);
             console.log('✅ Refresh Token 저장 완료 (Redis)');

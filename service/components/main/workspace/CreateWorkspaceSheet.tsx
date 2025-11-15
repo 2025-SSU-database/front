@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useCreateWorkspace } from '@/hooks/workspace/useCreateWorkspace'
+import { useAppGlobalContext } from '@/context/AppGlobalContext'
 
 interface CreateWorkspaceSheetProps {
   open: boolean
@@ -26,6 +27,7 @@ export function CreateWorkspaceSheet({ open, onOpenChange }: CreateWorkspaceShee
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const createWorkspace = useCreateWorkspace()
+  const { setSelectedWorkspaceID } = useAppGlobalContext()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -42,6 +44,7 @@ export function CreateWorkspaceSheet({ open, onOpenChange }: CreateWorkspaceShee
       
       // 성공 시 시트 닫기 및 워크스페이스로 이동
       setWorkspaceName('')
+      setSelectedWorkspaceID(newWorkspace.id)
       onOpenChange(false)
       
       // 새로 생성된 워크스페이스로 이동

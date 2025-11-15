@@ -33,6 +33,8 @@ export function CreateProjectSheet({ open, onOpenChange }: CreateProjectSheetPro
 
   const createProject = useCreateProject()
 
+  const { setSelectedProjectID } = useAppGlobalContext()
+
   // selectedWorkspaceID가 없으면 프로젝트 생성 불가
   if (!selectedWorkspaceID) {
     return null
@@ -76,6 +78,7 @@ export function CreateProjectSheet({ open, onOpenChange }: CreateProjectSheetPro
       
       // 새로 생성된 프로젝트로 이동
       if (newProject && selectedWorkspaceID) {
+        setSelectedProjectID(newProject.id)
         router.push(`/workspace/${selectedWorkspaceID}/project/${newProject.id}`)
       }
     } catch (error) {
