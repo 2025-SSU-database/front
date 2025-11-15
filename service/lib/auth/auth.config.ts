@@ -2,7 +2,6 @@ import type { NextAuthOptions } from 'next-auth';
 import CognitoProvider from 'next-auth/providers/cognito';
 import { storeRefreshToken, getRefreshToken } from '@/lib/redis/client';
 import type { JWT } from 'next-auth/jwt';
-import type { Organization } from '@/types/organization';
 import { getAppEnv } from '@/lib/utils/env';
 import { getUserProfile } from '../api/user/server';
 
@@ -153,7 +152,11 @@ export const authOptions: NextAuthOptions = {
           });
           
           return newToken;
-        } catch (error: any) {
+        } catch (
+          // TODO 타입 확인해서 수정하기
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          error: any
+        ) {
           // 404 에러인 경우 회원가입이 필요함
           if (error?.code === 'USER_NOT_FOUND' || error?.status === 404) {
             console.log('⚠️ 사용자 프로필을 찾을 수 없음 (404) - 회원가입 필요');
@@ -212,7 +215,11 @@ export const authOptions: NextAuthOptions = {
           });
           
           return newToken;
-        } catch (error: any) {
+        } catch (
+          // TODO 타입 확인해서 수정하기 - AxiosError
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          error: any
+        ) {
           // 404 에러인 경우 회원가입이 필요함
           if (error?.code === 'USER_NOT_FOUND' || error?.status === 404) {
             console.log('⚠️ 사용자 프로필을 찾을 수 없음 (404) - 회원가입 필요');

@@ -32,11 +32,6 @@ const apiClient = axios.create({
   withCredentials: true, // 쿠키를 자동으로 포함
 });
 
-// Access Token 캐시 (메모리)
-let cachedAccessToken: string | null = null;
-let tokenExpiryTime: number = 0;
-
-
 /**
  * Request Interceptor
  * 
