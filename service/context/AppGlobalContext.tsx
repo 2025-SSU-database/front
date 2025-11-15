@@ -1,5 +1,6 @@
 import { useProject } from "@/hooks/project/useProject"
 import { Project, ProjectSummary } from "@/types/project"
+import { WorkspaceProfile } from "@/types/workspace"
 import { useParams } from "next/navigation"
 import { createContext, Dispatch, SetStateAction, useContext, useEffect, useState } from "react"
 
@@ -48,7 +49,7 @@ export const AppGlobalContextProvider = ({ children } : { children: React.ReactN
 
     return project
   }
-  
+
   const value = {
     workspaceId,
     projects: projects.data ?? [],

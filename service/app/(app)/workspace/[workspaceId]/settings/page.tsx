@@ -51,7 +51,7 @@ export default function WorkspaceSettingsPage() {
     sectionParam === 'people' ? 'people' : 'general',
   )
 
-  const { data: workspace, isLoading } = useWorkspaceProfile(workspaceId)
+  const { data: workspace, isLoading } = useWorkspaceProfile()
   const updateWorkspaceMutation = useUpdateWorkspaceProfile(workspaceId)
 
   const [workspaceName, setWorkspaceName] = useState('')
@@ -65,7 +65,7 @@ export default function WorkspaceSettingsPage() {
 
   useEffect(() => {
     if (workspace) {
-      setWorkspaceName(workspace.name)
+      setWorkspaceName(workspace.find(workspace => workspace.id === workspaceId)?.name ?? '')
     }
   }, [workspace])
 
@@ -105,11 +105,11 @@ export default function WorkspaceSettingsPage() {
   }
 
   const workspaceInitials = useMemo(() => {
-    if (workspace?.name) {
-      return workspace.name.slice(0, 2).toUpperCase()
+    if (workspace?.find(workspace => workspace.id === workspaceId)?.name) {
+      return workspace.find(workspace => workspace.id === workspaceId)?.name.slice(0, 2).toUpperCase()
     }
     return 'WS'
-  }, [workspace?.name])
+  }, [workspace, workspaceId])
 
   const userInitials = useMemo(() => {
     if (user?.name) return user.name.slice(0, 2).toUpperCase()
@@ -197,7 +197,7 @@ export default function WorkspaceSettingsPage() {
                       disabled={
                         updateWorkspaceMutation.isPending ||
                         workspaceName.trim() === '' ||
-                        workspaceName.trim() === workspace.name
+                        workspaceName.trim() === (workspace.find(workspace => workspace.id === workspaceId)?.name ?? '')
                       }
                       className="h-[30px] shrink-0 rounded-lg bg-[#0c98e9] px-[10px] text-sm font-normal text-white hover:bg-[#0c98e9]/90 disabled:opacity-50"
                     >
