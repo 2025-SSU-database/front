@@ -7,6 +7,7 @@ const createInitialUser = (): UserProfile => ({
   id: '2',
   email: 'test@example3.com',
   name: 'Test User3',
+  subdomain: 'test-user3',
   cognitoUserId: 'cognito-123453',
   avatarUrl: 'https://example2.com/avatar.jpg',
   preferredLanguage: 'C++',

@@ -41,11 +41,11 @@ const Page = () => {
 
     return backlogs
       .filter((backlog) => backlog.sprintId)
-      .map((backlog) => {
+      .flatMap((backlog) => {
         const sprint = sprints.find((s: Sprint) => s.id === backlog.sprintId)
-        if (!sprint) return null
+        if (!sprint) return []
 
-        return {
+        return [{
           id: backlog.id,
           title: backlog.title,
           startAt: new Date(sprint.startDate),
@@ -53,9 +53,8 @@ const Page = () => {
           status: backlog.status,
           priority: backlog.priority,
           sprintId: sprint.id,
-        }
+        }]
       })
-      .filter((f): f is GanttFeature => f !== null)
   }, [backlogs, sprints])
 
   // Group features by sprint

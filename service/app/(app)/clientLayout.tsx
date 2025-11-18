@@ -1,7 +1,6 @@
 'use client'
 
 import { GlobalNavigation } from "@/components/main/globalNavigation"
-import { useParams } from "next/navigation"
 import Providers from "./providers"
 import { isDevEnv } from "@/lib/utils/env"
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable"

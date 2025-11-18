@@ -3,8 +3,8 @@ import { Backlog, BacklogStatus } from "@/types/backlog"
 
 interface BacklogFilterOptions {
   status?: BacklogStatus
-  assignedUserId?: number
-  sprintId?: number
+  assignedUserId?: string
+  sprintId?: string
   priority?: number
   searchQuery?: string
 }
@@ -21,18 +21,18 @@ export const useBacklogFilter = (backlogs: Backlog[] = []) => {
       }
 
       // 담당자 필터
-      if (filters.assignedUserId && backlog.assignedUserId !== filters.assignedUserId) {
-        return false
+      if (filters.assignedUserId && backlog.createdBy.id !== filters.assignedUserId) {
+        return false;
       }
 
       // 스프린트 필터
-      if (filters.sprintId !== undefined && backlog.sprintId !== filters.sprintId) {
-        return false
+      if (filters.sprintId !== undefined && backlog.sprintId.toString() !== filters.sprintId) {
+        return false; 
       }
 
       // 우선순위 필터
       if (filters.priority && backlog.priority !== filters.priority) {
-        return false
+        return false;
       }
 
       // 검색어 필터 (제목, 설명에서 검색)
@@ -41,7 +41,7 @@ export const useBacklogFilter = (backlogs: Backlog[] = []) => {
         const matchesTitle = backlog.title.toLowerCase().includes(query)
         const matchesDescription = backlog.description.toLowerCase().includes(query)
         if (!matchesTitle && !matchesDescription) {
-          return false
+          return false;
         }
       }
 
@@ -54,11 +54,11 @@ export const useBacklogFilter = (backlogs: Backlog[] = []) => {
     setFilters((prev) => ({ ...prev, status }))
   }
 
-  const setAssigneeFilter = (assignedUserId?: number) => {
+  const setAssigneeFilter = (assignedUserId?: string) => {
     setFilters((prev) => ({ ...prev, assignedUserId }))
   }
 
-  const setSprintFilter = (sprintId?: number) => {
+  const setSprintFilter = (sprintId?: string) => {
     setFilters((prev) => ({ ...prev, sprintId }))
   }
 

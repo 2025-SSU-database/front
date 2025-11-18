@@ -8,7 +8,6 @@ import {
   useSensor,
   useSensors,
   DragEndEvent,
-  sortableKeyboardCoordinates,
 } from '@dnd-kit/core'
 import {
   SortableContext,
@@ -97,7 +96,6 @@ const SortableTableRow = ({
         <Select
           value={backlog.status}
           onValueChange={(value) => onStatusChange(backlog.id, value as BacklogStatus)}
-          onClick={(e) => e.stopPropagation()}
         >
           <SelectTrigger className="w-[140px] h-8">
             <SelectValue />
@@ -132,9 +130,7 @@ export const BacklogTableView = ({
 }: BacklogTableViewProps) => {
   const sensors = useSensors(
     useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
+    useSensor(KeyboardSensor)
   )
 
   const handleDragEnd = (event: DragEndEvent) => {

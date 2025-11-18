@@ -2,7 +2,7 @@
 
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { useBacklogs } from "@/hooks/backlog/useBacklogs"
-import { BacklogSummary, BacklogStatus } from "@/types/backlog"
+import { BacklogStatus } from "@/types/backlog"
 import { useParams } from "next/navigation"
 import { useState } from "react"
 import { Plus, List, LayoutGrid, Table as TableIcon } from 'lucide-react'

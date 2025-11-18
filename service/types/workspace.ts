@@ -24,3 +24,7 @@ export interface WorkspaceProfile {
 export interface CreateWorkspacePayload {
   name: string
 }
+
+export interface UpdateWorkspaceProfilePayload {
+  name: string
+}

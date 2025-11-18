@@ -88,23 +88,9 @@ export function useChatStream(): UseChatStreamReturn {
       
       if (typeof event.__interrupt__ === 'object' && event.__interrupt__ !== null) {
         // 딕셔너리 형태인 경우
-        interruptType = event.__interrupt__.type as 'approval' | 'input';
-        interruptMessage = event.__interrupt__.message || JSON.stringify(event.__interrupt__, null, 2);
-      } else {
-        // 문자열인 경우 (레거시 지원)
-        interruptMessage = String(event.__interrupt__);
-      }
-      
-      setMessages((prev) => [
-        ...prev,
-        { 
-          type: 'assistant', 
-          text: interruptMessage, 
-          timestamp: new Date(),
-          interruptType: interruptType
-        }
-      ]);
-      return;
+        interruptType = (event.__interrupt__ as { type: 'approval' | 'input' }).type;
+        interruptMessage = (event.__interrupt__ as { message: string }).message || JSON.stringify(event.__interrupt__, null, 2);
+      } 
     }
 
     // 에러 처리

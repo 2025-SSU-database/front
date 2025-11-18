@@ -19,11 +19,10 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, Settings, UserRound } from 'lucide-react'
+import { Settings, UserRound } from 'lucide-react'
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { useAppGlobalContext } from '@/context/AppGlobalContext'
 import { useAuth } from '@/hooks/auth/useAuth'
 import { useWorkspaceProfile } from '@/hooks/workspace/useWorkspaceProfile'
@@ -41,8 +40,8 @@ export default function WorkspaceSettingsPage() {
   const searchParams = useSearchParams()
   const pathname = usePathname()
   const params = useParams<{ workspaceId?: string }>()
-  const { workspaceId: contextWorkspaceId } = useAppGlobalContext()
-  const workspaceId = params?.workspaceId ?? contextWorkspaceId ?? ''
+
+  const { workspaceId } = useAppGlobalContext()
 
   const { user } = useAuth()
 

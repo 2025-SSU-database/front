@@ -1,6 +1,6 @@
 import { CreateWorkspacePayload, WorkspaceProfile } from '@/types/workspace';
 import apiClient from '../client';
-import type { Organization } from '@/types/organization';
+import { UpdateWorkspaceProfilePayload } from '@/types/workspace';
 
 /**
  * 클라이언트 사이드에서 사용할 Workspace API
@@ -14,7 +14,7 @@ import type { Organization } from '@/types/organization';
  * import { getUserWorkspace } from '@/lib/api/workspace/client';
  * 
  * export default function WorkspaceComponent() {
- *   const [workspace, setWorkspace] = useState<Organization | null>(null);
+ *   const [workspace, setWorkspace] = useState<WorkspaceProfile | null>(null);
  *   
  *   useEffect(() => {
  *     getUserWorkspace().then(setWorkspace);
@@ -37,5 +37,10 @@ export const getUserWorkspaces = async (): Promise<WorkspaceProfile[]> => {
 
 export const createWorkspace = async (workspace: CreateWorkspacePayload): Promise<WorkspaceProfile> => {
   const response = await apiClient.post<WorkspaceProfile>('/api/workspaces', workspace);
+  return response.data;
+};
+
+export const updateWorkspaceProfile = async (workspaceId: string, payload: UpdateWorkspaceProfilePayload): Promise<WorkspaceProfile> => {
+  const response = await apiClient.patch<WorkspaceProfile>(`/api/workspaces/${workspaceId}`, payload);
   return response.data;
 };

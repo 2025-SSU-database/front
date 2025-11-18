@@ -1,5 +1,5 @@
 import { createServerApiClient } from '../client';
-import type { Organization } from '@/types/organization';
+import type { WorkspaceProfile } from '@/types/workspace';
 
 /**
  * 서버 사이드에서 사용할 Workspace API
@@ -27,7 +27,7 @@ import type { Organization } from '@/types/organization';
  */
 export const getUserWorkspace = async (
   accessToken?: string
-): Promise<Organization | null> => {
+): Promise<WorkspaceProfile | null> => {
   if (!accessToken) {
     console.error('No access token provided');
     return null;
@@ -35,7 +35,7 @@ export const getUserWorkspace = async (
 
   try {
     const apiClient = createServerApiClient(accessToken);
-    const response = await apiClient.get<Organization>('/api/workspaces/my');
+    const response = await apiClient.get<WorkspaceProfile>('/api/workspaces/my');
     return response.data;
   } catch (error) {
     console.error('Error fetching user workspace:', error);

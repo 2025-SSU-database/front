@@ -13,7 +13,7 @@ export interface Project {
 }
 
 export interface ProjectDocument {
-  id: number
+  id: string
   name: string
   description?: string
   authorId: string
