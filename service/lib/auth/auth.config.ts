@@ -6,17 +6,8 @@ import { getAppEnv } from '@/lib/utils/env';
 import { getUserProfile } from '../api/user/server';
 
 async function refreshAccessToken(token: JWT) {
-  // dev 환경에서는 토큰 갱신 사용 안함 - 재로그인 필요
-  if (getAppEnv() === 'dev') {
-    console.log('⚠️ Token expired in dev environment - re-login required');
-    return {
-      ...token,
-      error: 'RefreshAccessTokenError',
-    };
-  }
-
   try {
-    // Redis에서 Refresh Token 가져오기 (prod 환경)
+    // Redis에서 Refresh Token 가져오기
     const userId = token.userId;
     if (!userId) {
       throw new Error('No userId in JWT when refreshing access token');
@@ -120,8 +111,6 @@ export const authOptions: NextAuthOptions = {
           } catch (error) {
             console.error('❌ Failed to store refresh token in Redis:', error);
           }
-        } else if (account.refresh_token) {
-          console.log('⚠️ 개발환경에서는 재발급 토큰을 사용하지 않습니다.');
         }
 
         // TODO: 사용자의 정보 가져오기
@@ -247,11 +236,6 @@ export const authOptions: NextAuthOptions = {
       }
 
       if (token.accessTokenExpires) {
-        if (isProd) {
-          console.log('🔄 Access token expired, refreshing... (prod)');
-        } else {
-          console.log('⚠️ 개발 환경에서는 재발급 토큰을 사용하지 않습니다. 다시 로그인해주세요.');
-        }
         return refreshAccessToken(token);
       }
 

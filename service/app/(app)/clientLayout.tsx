@@ -27,26 +27,30 @@ const ClientLayout = ({ children, workspaceId }: { children: React.ReactNode, wo
 
   return (
     <Providers>
-      <GlobalNavigation />
-      <ResizablePanelGroup direction="horizontal" className="h-full">
-      {chatPosition === 'left' ? (
-          <>
-            <ZeniorPanel toggleChatPosition={toggleChatPosition} />
-            <ResizableHandle withHandle />
-            <MainPanel>
-              {children}
-            </MainPanel>
-          </>
-        ) : (
-          <>
-            <MainPanel>
-              {children}
-            </MainPanel>
-            <ResizableHandle withHandle />  
-            <ZeniorPanel toggleChatPosition={toggleChatPosition} />
-          </>
-        )}
-      </ResizablePanelGroup> 
+      <div className="flex flex-col h-screen overflow-hidden">
+        <GlobalNavigation />
+        <div className="flex-1 min-h-0 overflow-hidden">
+          <ResizablePanelGroup direction="horizontal" className="h-full">
+            {chatPosition === 'left' ? (
+              <>
+                <ZeniorPanel toggleChatPosition={toggleChatPosition} />
+                <ResizableHandle withHandle />
+                <MainPanel>
+                  {children}
+                </MainPanel>
+              </>
+            ) : (
+              <>
+                <MainPanel>
+                  {children}
+                </MainPanel>
+                <ResizableHandle withHandle />  
+                <ZeniorPanel toggleChatPosition={toggleChatPosition} />
+              </>
+            )}
+          </ResizablePanelGroup>
+        </div>
+      </div>
     </Providers>
   )
 }

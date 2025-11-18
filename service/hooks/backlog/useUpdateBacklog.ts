@@ -1,35 +1,16 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { Backlog, BacklogUpdatePayload } from "@/types/backlog"
+import { updateBacklog as updateBacklogApi } from "@/lib/api/backlog/client"
 
-const updateBacklog = async (payload: BacklogUpdatePayload): Promise<Backlog> => {
-  // TODO: API 호출로 교체
-  // const response = await fetch(`/api/backlogs/${payload.id}`, { 
-  //   method: 'PATCH', 
-  //   body: JSON.stringify(payload) 
-  // })
-  // return response.json()
-  
-  // 임시 더미 데이터 반환
-  return {
-    id: payload.id,
-    title: payload.title || 'Updated Title',
-    priority: payload.priority || 1,
-    status: payload.status || 'TODO',
-    description: payload.description || 'Updated Description',
-    assignedSprintId: payload.assignedSprintId || 0,
-    assignedUserId: payload.assignedUserId || 0,
-    createUserId: 1,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  }
-}
-
-export const useUpdateBacklog = (projectId: string) => {
+export const useUpdateBacklog = (workspaceId: string, projectId: string) => {
   const queryClient = useQueryClient()
 
   return useMutation<Backlog, Error, BacklogUpdatePayload>({
-    mutationFn: updateBacklog,
+    mutationFn: async (payload: BacklogUpdatePayload) => {
+      const { id, ...updatePayload } = payload
+      return updateBacklogApi(workspaceId, projectId, id, updatePayload)
+    },
     onSuccess: (data) => {
       // 특정 백로그 캐시 무효화
       queryClient.invalidateQueries({ queryKey: ['backlog', data.id] })

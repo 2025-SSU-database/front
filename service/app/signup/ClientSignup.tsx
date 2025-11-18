@@ -167,11 +167,11 @@ const ClientSignup = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <Card className="w-full max-w-md p-8 space-y-6">
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#f9fafb' }}>
+        <Card className="w-full max-w-md p-8 space-y-6" style={{ backgroundColor: '#ffffff' }}>
           <div className="text-center space-y-4">
             <div className="h-12 w-12 rounded-full border-4 border-gray-200 border-t-blue-600 animate-spin mx-auto" />
-            <p className="text-gray-600">로딩 중...</p>
+            <p style={{ color: '#4b5563' }}>로딩 중...</p>
           </div>
         </Card>
       </div>
@@ -183,16 +183,16 @@ const ClientSignup = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md p-8 space-y-6">
+    <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#f9fafb' }}>
+      <Card className="w-full max-w-md p-8 space-y-6" style={{ backgroundColor: '#ffffff' }}>
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-bold">회원가입</h1>
-          <p className="text-gray-600">추가 정보를 입력해주세요</p>
+          <h1 className="text-3xl font-bold" style={{ color: '#111827' }}>회원가입</h1>
+          <p style={{ color: '#4b5563' }}>추가 정보를 입력해주세요</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">이름</Label>
+            <Label htmlFor="name" style={{ color: '#111827' }}>이름</Label>
             <Input
               id="name"
               type="text"
@@ -201,11 +201,12 @@ const ClientSignup = () => {
               onChange={(e) => setName(e.target.value)}
               required
               disabled={isSubmitting}
+              style={{ backgroundColor: '#ffffff', color: '#111827', borderColor: '#d1d5db' }}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="subdomain">서브도메인</Label>
+            <Label htmlFor="subdomain" style={{ color: '#111827' }}>서브도메인</Label>
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <Input
@@ -223,8 +224,13 @@ const ClientSignup = () => {
                   required
                   disabled={isSubmitting || isCheckingSubdomain}
                   className={subdomainError ? 'border-red-500' : isSubdomainChecked ? 'border-green-500' : ''}
+                  style={{ 
+                    backgroundColor: '#ffffff', 
+                    color: '#111827', 
+                    borderColor: subdomainError ? '#ef4444' : isSubdomainChecked ? '#22c55e' : '#d1d5db' 
+                  }}
                 />
-                <span className="text-sm text-gray-500 whitespace-nowrap">
+                <span className="text-sm whitespace-nowrap" style={{ color: '#6b7280' }}>
                   .{rootDomain}
                 </span>
                 <Button
@@ -238,16 +244,16 @@ const ClientSignup = () => {
                 </Button>
               </div>
               {isCheckingSubdomain && (
-                <p className="text-xs text-gray-500">서브도메인 중복 체크 중...</p>
+                <p className="text-xs" style={{ color: '#6b7280' }}>서브도메인 중복 체크 중...</p>
               )}
               {subdomainError && (
-                <p className="text-xs text-red-600">{subdomainError}</p>
+                <p className="text-xs" style={{ color: '#dc2626' }}>{subdomainError}</p>
               )}
               {isSubdomainChecked && !subdomainError && (
-                <p className="text-xs text-green-600">✓ 사용 가능한 서브도메인입니다.</p>
+                <p className="text-xs" style={{ color: '#16a34a' }}>✓ 사용 가능한 서브도메인입니다.</p>
               )}
               {!subdomainError && subdomain.trim() && !isCheckingSubdomain && !isSubdomainChecked && (
-                <p className="text-xs text-gray-500">
+                <p className="text-xs" style={{ color: '#6b7280' }}>
                   워크스페이스 URL: {protocol}://{subdomain.toLowerCase()}.{rootDomain}
                 </p>
               )}
@@ -255,7 +261,7 @@ const ClientSignup = () => {
           </div>
 
           {error && (
-            <div className="text-sm text-red-600 bg-red-50 p-3 rounded">
+            <div className="text-sm p-3 rounded" style={{ color: '#dc2626', backgroundColor: '#fef2f2' }}>
               {error}
             </div>
           )}
@@ -276,11 +282,12 @@ const ClientSignup = () => {
           </Button>
         </form>
 
-        <div className="text-center text-sm text-gray-600">
+        <div className="text-center text-sm" style={{ color: '#4b5563' }}>
           <p>이미 계정이 있으신가요?{' '}
             <button
               onClick={() => router.push('/login')}
-              className="text-blue-600 hover:underline"
+              className="hover:underline"
+              style={{ color: '#2563eb' }}
             >
               로그인
             </button>

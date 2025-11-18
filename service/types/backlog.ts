@@ -13,6 +13,7 @@ export type BacklogStatus = (typeof BacklogStatusType)[keyof typeof BacklogStatu
 export interface BacklogSummary {
   id: number
   projectId: number
+  sprintId: number
   title: string
   status: BacklogStatus
   priority: number
@@ -44,6 +45,6 @@ export interface BacklogUpdatePayload {
   priority?: number
   status?: BacklogStatus
   description?: string
-  assignedSprintId?: number
+  sprintId?: number
   assignedUserId?: number
 }

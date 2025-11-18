@@ -4,7 +4,7 @@ import { Backlog, BacklogStatus } from "@/types/backlog"
 interface BacklogFilterOptions {
   status?: BacklogStatus
   assignedUserId?: number
-  assignedSprintId?: number
+  sprintId?: number
   priority?: number
   searchQuery?: string
 }
@@ -26,7 +26,7 @@ export const useBacklogFilter = (backlogs: Backlog[] = []) => {
       }
 
       // 스프린트 필터
-      if (filters.assignedSprintId !== undefined && backlog.assignedSprintId !== filters.assignedSprintId) {
+      if (filters.sprintId !== undefined && backlog.sprintId !== filters.sprintId) {
         return false
       }
 
@@ -58,8 +58,8 @@ export const useBacklogFilter = (backlogs: Backlog[] = []) => {
     setFilters((prev) => ({ ...prev, assignedUserId }))
   }
 
-  const setSprintFilter = (assignedSprintId?: number) => {
-    setFilters((prev) => ({ ...prev, assignedSprintId }))
+  const setSprintFilter = (sprintId?: number) => {
+    setFilters((prev) => ({ ...prev, sprintId }))
   }
 
   const setPriorityFilter = (priority?: number) => {

@@ -2,6 +2,7 @@
 
 import QueryClientLayout from '@/lib/queryClientLayout';
 import { AppGlobalContextProvider } from '@/context/AppGlobalContext';
+import { ChatContextProvider } from '@/context/ChatContext';
 import { SessionProvider } from 'next-auth/react';
 
 const Providers = ({ children }: { children: React.ReactNode }) => {
@@ -9,7 +10,9 @@ const Providers = ({ children }: { children: React.ReactNode }) => {
     <SessionProvider>
       <QueryClientLayout>
         <AppGlobalContextProvider>
-          {children}
+          <ChatContextProvider>
+            {children}
+          </ChatContextProvider>
         </AppGlobalContextProvider>
       </QueryClientLayout>
     </SessionProvider>

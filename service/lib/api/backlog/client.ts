@@ -1,4 +1,4 @@
-import { Backlog, BacklogPayload, CreateBacklogPayload } from "@/types/backlog";
+import { Backlog, BacklogPayload, BacklogUpdatePayload, CreateBacklogPayload } from "@/types/backlog";
 import apiClient from "../client";
 
 export const getProjectBacklogs = async (workspaceId: string, projectId: string) => {
@@ -21,5 +21,27 @@ export const getBacklog = async (workspaceId: string, projectId: string, backlog
  */
 export const createBacklog = async (workspaceId: string, projectId: string, payload: BacklogPayload): Promise<Backlog> => {
   const response = await apiClient.post<Backlog>(`/api/workspaces/${workspaceId}/projects/${projectId}/backlogs`, payload);
+  return response.data;
+}
+
+/**
+ * 백로그 업데이트
+ * 
+ * @param workspaceId - 워크스페이스 ID
+ * @param projectId - 프로젝트 ID
+ * @param backlogId - 백로그 ID
+ * @param payload - 백로그 업데이트 페이로드
+ * @returns 백로그
+ */
+export const updateBacklog = async (
+  workspaceId: string, 
+  projectId: string, 
+  backlogId: number, 
+  payload: Omit<BacklogUpdatePayload, 'id'>
+): Promise<Backlog> => {
+  const response = await apiClient.patch<Backlog>(
+    `/api/workspaces/${workspaceId}/projects/${projectId}/backlogs/${backlogId}`, 
+    payload
+  );
   return response.data;
 }

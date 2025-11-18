@@ -26,13 +26,13 @@ class RedisClient {
         !process.env.REDIS_PASSWORD || 
         !process.env.REDIS_DB
       ) {
-        console.log('📝 Redis is disabled (REDIS_URL is not set)');
+        console.log('📝 Redis is disabled (Redis environment variables are not set)');
         return null;
       }
 
       this.instance = new Redis({
         host: process.env.REDIS_HOST,
-        port: parseInt(process.env.REDIS_PORT ),
+        port: parseInt(process.env.REDIS_PORT),
         password: process.env.REDIS_PASSWORD,
         db: parseInt(process.env.REDIS_DB),
         retryStrategy: (times) => {

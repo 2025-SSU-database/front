@@ -5,7 +5,7 @@ import CTASection from '@/components/landing/cta-section'
 
 const LandingPage = async () => {
   return (
-    <div className="min-h-screen bg-[#0a0a0a]">
+    <div className="min-h-screen" style={{ backgroundColor: '#0a0a0a' }}>
       <Navbar />
       <HeroSection />
       <FeaturesSection />
