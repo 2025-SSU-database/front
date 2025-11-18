@@ -10,8 +10,8 @@ export const ProjectList = () => {
   return (
     <div className="border-r-1">
       {
-        [...projects].map(([key, value]) => (
-          <div key={key} onClick={() => route.push(`/projects/project/${key}`)}>
+        projects.map((value) => (
+          <div key={value.id} onClick={() => route.push(`/projects/project/${value.id}`)}>
             {value.name}
           </div>
         ))

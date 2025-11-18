@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
 
 const deleteDoc = async (docId: number): Promise<void> => {
   // TODO: API 호출로 교체
@@ -18,9 +19,13 @@ export const useDeleteDoc = (projectId: string) => {
       queryClient.removeQueries({ queryKey: ['doc', deletedDocId] })
       // 문서 리스트 무효화하여 자동 리프레시
       queryClient.invalidateQueries({ queryKey: ['docs', projectId] })
+      toast.success("문서가 삭제되었습니다")
     },
     onError: (error) => {
       console.error('Failed to delete doc:', error)
+      toast.error("문서 삭제에 실패했습니다", {
+        description: error.message || "알 수 없는 오류가 발생했습니다"
+      })
     },
   })
 }

@@ -11,39 +11,39 @@ const ClientLogin = () => {
   const { login, isLoading, isAuthenticated, session } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') || '/projects';
+  const callbackUrl = searchParams.get('callbackUrl') || '/workspace';
 
   useEffect(() => {
     console.log('🔍 ClientLogin - 상태 확인:', {
       isLoading,
       isAuthenticated,
       hasSession: !!session,
-      sessionWorkspace: session?.workspace,
+      sessionSubdomain: session?.user?.subdomain,
       sessionUser: session?.user,
     });
 
     if (!isLoading && isAuthenticated && session) {
       console.log('✅ 로그인 완료');
       console.log("📋 callbackUrl:", callbackUrl);
-      
-      // 리디렉션은 제거됨 - 미들웨어나 다른 곳에서 처리하도록 함
-      // 현재 호스트가 localhost인 경우 (Cognito 콜백 후)
-      // const currentHost = window.location.host;
-      // const isLocalhost = currentHost.includes('localhost');
-      
-      // callbackUrl이 완전한 URL인 경우 (워크스페이스 직접 접속 후 로그인)
-      // if (callbackUrl.startsWith('http://') || callbackUrl.startsWith('https://')) {
-      //   console.log('🔄 완전한 URL로 리디렉션:', callbackUrl);
-      //   window.location.href = callbackUrl;
-      //   return;
-      // }
-      
-      // 워크스페이스 정보가 있으면 해당 서브도메인으로 리다이렉트
-      if (session.workspace?.subdomain) {
 
-        console.log("📋 session.workspace:", session.workspace);
+      // 회원가입이 필요한 경우 회원가입 페이지로 리다이렉트
+      if (session.needsSignup) {
+        console.log('🔄 회원가입이 필요한 경우 회원가입 페이지로 리디렉션');
+        router.push('/signup');
+        return;
+      }
+
+      // TODO 워크스페이스가 없는 경우 회원가입으로 진행
+      if (!session.user?.subdomain) {
+        console.log('🔄 워크스페이스가 없는 경우 회원가입으로 리디렉션');
+        router.push('/signup');
+        return;
+      }
+      
+      if (session.user?.subdomain) {
+        console.log("📋 session.user.subdomain:", session.user.subdomain);
         
-        const subdomain = session.workspace.subdomain;
+        const subdomain = session.user.subdomain;
         const targetHost = `${subdomain}.${rootDomain}`;
 
         // callbackUrl이 있으면 사용, 없으면 /projects
@@ -70,11 +70,11 @@ const ClientLogin = () => {
 
   if (isAuthenticated && !isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <Card className="w-full max-w-md p-8 space-y-6">
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#f9fafb' }}>
+        <Card className="w-full max-w-md p-8 space-y-6" style={{ backgroundColor: '#ffffff' }}>
           <div className="text-center space-y-4">
             <div className="h-12 w-12 rounded-full border-4 border-gray-200 border-t-blue-600 animate-spin mx-auto" />
-            <p className="text-gray-600">로그인 완료! 리다이렉트 중...</p>
+            <p style={{ color: '#4b5563' }}>로그인 완료! 리다이렉트 중...</p>
           </div>
         </Card>
       </div>
@@ -82,11 +82,11 @@ const ClientLogin = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md p-8 space-y-6">
+    <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#f9fafb' }}>
+      <Card className="w-full max-w-md p-8 space-y-6" style={{ backgroundColor: '#ffffff' }}>
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-bold">Zenior</h1>
-          <p className="text-gray-600">프로젝트 관리를 쉽게</p>
+          <h1 className="text-3xl font-bold" style={{ color: '#111827' }}>Zenior</h1>
+          <p style={{ color: '#4b5563' }}>프로젝트 관리를 쉽게</p>
         </div>
 
         <div className="space-y-4">
@@ -95,7 +95,7 @@ const ClientLogin = () => {
           </Button>
         </div>
 
-        <div className="text-center text-sm text-gray-600">
+        <div className="text-center text-sm" style={{ color: '#4b5563' }}>
           <p>로그인 버튼을 클릭하면 AWS Cognito 인증 페이지로 이동합니다.</p>
         </div>
       </Card>

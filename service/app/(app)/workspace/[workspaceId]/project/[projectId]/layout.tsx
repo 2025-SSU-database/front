@@ -4,34 +4,30 @@ import { useParams, usePathname } from "next/navigation"
 import Link from "next/link"
 import { useMemo } from "react"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Home } from "lucide-react"
 
 const Layout = ({ children }: { children: React.ReactNode}) => {
   const pathname = usePathname()
-  const { projectId } = useParams<{projectId: string}>()
+  const { workspaceId, projectId } = useParams<{workspaceId: string, projectId: string}>()
+  
+  const basePath = `/workspace/${workspaceId}/project/${projectId}`
   
   const tabs = [
-    { value: 'home', label: 'Home', href: `/projects/${projectId}`, icon: Home },
-    { value: 'project', label: '프로젝트', href: `/projects/${projectId}/project` },
-    { value: 'backlog', label: '백로그', href: `/projects/${projectId}/backlog` },
-    { value: 'sprint', label: '스프린트', href: `/projects/${projectId}/sprint` },
-    { value: 'docs', label: '회의록', href: `/projects/${projectId}/docs` },
+    { value: 'project', label: '프로젝트', href: basePath },
+    { value: 'backlog', label: '백로그', href: `${basePath}/backlog` },
+    { value: 'sprint', label: '스프린트', href: `${basePath}/sprint` },
+    { value: 'docs', label: '회의록', href: `${basePath}/docs` },
+    { value: 'settings', label: '설정', href: `${basePath}/settings` }
   ]
   
   // 현재 페이지 mode 결정
   const getCurrentMode = () => {
-    let currentMode = "home"
-
-    if (pathname === `/projects/${projectId}`) currentMode = 'home'
-    else {
-      if (pathname.includes('/project')) currentMode = 'project'
-      if (pathname.includes('/backlog')) currentMode = 'backlog'
-      if (pathname.includes('/sprint')) currentMode = 'sprint'
-      if (pathname.includes('/docs')) currentMode = 'docs'
-      if (pathname.includes('/settings')) currentMode = 'settings'
-    }
-
-    return currentMode
+    // 더 구체적인 경로부터 체크 (순서 중요)
+    if (pathname.includes('/settings')) return 'settings'
+    if (pathname.includes('/docs')) return 'docs'
+    if (pathname.includes('/sprint')) return 'sprint'
+    if (pathname.includes('/backlog')) return 'backlog'
+    // 기본값: 프로젝트 메인 페이지
+    return 'project'
   }
   
   const currentTab = useMemo(() => getCurrentMode(), [pathname])
@@ -41,7 +37,7 @@ const Layout = ({ children }: { children: React.ReactNode}) => {
       <div className="w-full h-full overflow-hidden">
         <div className="h-full flex flex-col overflow-hidden bg-white">
           {/* 탭 네비게이션 */}
-          <div className="flex justify-center items-center gap-2 p-3 border-b flex-shrink-0">
+          <div className="flex items-center gap-2 p-3 border-b flex-shrink-0">
             {tabs.map(tab => (
               <Link key={tab.value} href={tab.href}>
                 <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors ${
@@ -49,7 +45,6 @@ const Layout = ({ children }: { children: React.ReactNode}) => {
                     ? 'border-gray-300 bg-white' 
                     : 'border-transparent hover:bg-gray-50'
                 }`}>
-                  {tab.icon && <tab.icon className="w-4 h-4" />}
                   <span className="text-sm">{tab.label}</span>
                 </div>
               </Link>
@@ -58,7 +53,7 @@ const Layout = ({ children }: { children: React.ReactNode}) => {
 
           {/* 콘텐츠 영역 */}
           <ScrollArea className="flex-1 min-h-0">
-            <div className="p-6">
+            <div>
               {children}
             </div>
           </ScrollArea>

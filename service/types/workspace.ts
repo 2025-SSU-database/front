@@ -20,3 +20,11 @@ export interface WorkspaceProfile {
   createdAt: string
   updatedAt: string
 }
+
+export interface CreateWorkspacePayload {
+  name: string
+}
+
+export interface UpdateWorkspaceProfilePayload {
+  name: string
+}

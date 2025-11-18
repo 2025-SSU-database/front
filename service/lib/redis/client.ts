@@ -1,5 +1,5 @@
 import Redis from 'ioredis';
-import { isRedisEnabled, getAppEnv } from '@/lib/utils/env';
+import { getAppEnv } from '@/lib/utils/env';
 
 /**
  * 환경별 키 prefix
@@ -17,38 +17,32 @@ class RedisClient {
   private static instance: Redis | null = null;
 
   static getInstance(): Redis | null {
-    // localhost 환경에서는 Redis를 사용하지 않음
-    if (!isRedisEnabled()) {
-      console.log('📝 Redis is disabled (localhost environment)');
-      return null;
-    }
-
     if (!this.instance) {
       // Redis Cloud URL 사용 (우선순위 높음)
-      if (process.env.REDIS_URL) {
-        this.instance = new Redis(process.env.REDIS_URL, {
-          retryStrategy: (times) => {
-            const delay = Math.min(times * 50, 2000);
-            return delay;
-          },
-          maxRetriesPerRequest: 3,
-          enableReadyCheck: true,
-          enableOfflineQueue: true,
-        });
-      } else {
-        // 개별 설정 사용 (로컬 개발용)
-        this.instance = new Redis({
-          host: process.env.REDIS_HOST || '127.0.0.1',
-          port: parseInt(process.env.REDIS_PORT || '6379'),
-          password: process.env.REDIS_PASSWORD,
-          db: parseInt(process.env.REDIS_DB || '0'),
-          retryStrategy: (times) => {
-            const delay = Math.min(times * 50, 2000);
-            return delay;
-          },
-          maxRetriesPerRequest: 3,
-        });
+
+      if(
+        !process.env.REDIS_HOST || 
+        !process.env.REDIS_PORT || 
+        !process.env.REDIS_PASSWORD || 
+        !process.env.REDIS_DB
+      ) {
+        console.log('📝 Redis is disabled (Redis environment variables are not set)');
+        return null;
       }
+
+      this.instance = new Redis({
+        host: process.env.REDIS_HOST,
+        port: parseInt(process.env.REDIS_PORT),
+        password: process.env.REDIS_PASSWORD,
+        db: parseInt(process.env.REDIS_DB),
+        retryStrategy: (times) => {
+          const delay = Math.min(times * 50, 2000);
+          return delay;
+        },
+        maxRetriesPerRequest: 3,
+        enableReadyCheck: true,
+        enableOfflineQueue: true,
+      });
 
       this.instance.on('error', (error) => {
         console.error('❌ Redis connection error:', error);
