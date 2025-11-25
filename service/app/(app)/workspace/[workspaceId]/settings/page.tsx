@@ -19,7 +19,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Settings, UserRound } from 'lucide-react'
+import { Settings, UserRound, Home } from 'lucide-react'
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -27,13 +27,13 @@ import { useAppGlobalContext } from '@/context/AppGlobalContext'
 import { useAuth } from '@/hooks/auth/useAuth'
 import { useWorkspaceProfile } from '@/hooks/workspace/useWorkspaceProfile'
 import { useUpdateWorkspaceProfile } from '@/hooks/workspace/useUpdateWorkspaceProfile'
+import { useSendInvitation } from '@/hooks/invitation'
+import { useWorkspaceMembers } from '@/hooks/workspace/useWorkspaceMembers'
+import { useRemoveWorkspaceMember } from '@/hooks/workspace/useRemoveWorkspaceMember'
+import { WorkspaceMember } from '@/types/workspace'
+import { Trash2 } from 'lucide-react'
 
 type WorkspaceSettingsSection = 'general' | 'people'
-
-const workspaceTabs = [
-  { label: '워크스페이스', value: 'workspace' },
-  { label: '설정', value: 'settings', isActive: true },
-]
 
 export default function WorkspaceSettingsPage() {
   const router = useRouter()
@@ -52,9 +52,13 @@ export default function WorkspaceSettingsPage() {
 
   const { data: workspace, isLoading } = useWorkspaceProfile()
   const updateWorkspaceMutation = useUpdateWorkspaceProfile(workspaceId)
+  const sendInvitationMutation = useSendInvitation()
+  const { data: members, isLoading: isMembersLoading } = useWorkspaceMembers(workspaceId)
+  const removeMemberMutation = useRemoveWorkspaceMember(workspaceId || '')
 
   const [workspaceName, setWorkspaceName] = useState('')
   const [pendingField, setPendingField] = useState<WorkspaceSettingsSection | null>(null)
+  const [memberEmail, setMemberEmail] = useState('')
 
   useEffect(() => {
     if (sectionParam === 'people' || sectionParam === 'general') {
@@ -74,6 +78,10 @@ export default function WorkspaceSettingsPage() {
     const params = new URLSearchParams(searchParams?.toString())
     params.set('section', section)
     router.replace(`${pathname}?${params.toString()}`, { scroll: false })
+  }
+
+  const handleHomeClick = () => {
+    router.push(`/workspace/${workspaceId}`)
   }
 
   const handleUpdateName = async () => {
@@ -103,6 +111,36 @@ export default function WorkspaceSettingsPage() {
     }
   }
 
+  const handleSendInvitation = async () => {
+    if (!workspaceId) return
+    
+    const trimmedEmail = memberEmail.trim()
+    if (!trimmedEmail) {
+      alert('이메일을 입력해주세요.')
+      return
+    }
+
+    // 간단한 이메일 형식 검증
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(trimmedEmail)) {
+      alert('올바른 이메일 형식이 아닙니다.')
+      return
+    }
+
+    try {
+      setPendingField('people')
+      await sendInvitationMutation.mutateAsync({
+        email: trimmedEmail,
+        workspaceId: workspaceId,
+      })
+      setMemberEmail('') // 성공 시 이메일 입력 필드 초기화
+    } catch (error) {
+      // 에러는 mutation의 onError에서 toast로 처리됨
+    } finally {
+      setPendingField(null)
+    }
+  }
+
   const workspaceInitials = useMemo(() => {
     if (workspace?.find(workspace => workspace.id === workspaceId)?.name) {
       return workspace.find(workspace => workspace.id === workspaceId)?.name.slice(0, 2).toUpperCase()
@@ -116,6 +154,49 @@ export default function WorkspaceSettingsPage() {
     return 'ME'
   }, [user])
 
+  // 현재 사용자의 워크스페이스 역할 확인
+  const currentUserRole = useMemo(() => {
+    return workspace?.find(w => w.id === workspaceId)?.role
+  }, [workspace, workspaceId])
+
+  // 멤버 삭제 권한 확인 (OWNER 또는 ADMIN만 가능)
+  const canRemoveMember = currentUserRole === 'OWNER' || currentUserRole === 'ADMIN'
+
+  const handleRemoveMember = async (member: WorkspaceMember) => {
+    if (!confirm(`${member.user.name}님을 워크스페이스에서 제거하시겠습니까?`)) {
+      return
+    }
+
+    try {
+      await removeMemberMutation.mutateAsync(member.memberId)
+    } catch (error) {
+      // 에러는 mutation의 onError에서 toast로 처리됨
+    }
+  }
+
+  const getRoleLabel = (role: string) => {
+    switch (role) {
+      case 'OWNER':
+        return '소유자'
+      case 'ADMIN':
+        return '관리자'
+      case 'MEMBER':
+        return '멤버'
+      default:
+        return role
+    }
+  }
+
+  const getMemberInitials = (member: WorkspaceMember) => {
+    if (member.user.name) {
+      return member.user.name.slice(0, 2).toUpperCase()
+    }
+    if (member.user.email) {
+      return member.user.email.slice(0, 2).toUpperCase()
+    }
+    return 'U'
+  }
+
   if (isLoading || !workspace) {
     return (
       <div className="flex h-screen items-center justify-center bg-white">
@@ -125,6 +206,7 @@ export default function WorkspaceSettingsPage() {
   }
 
   const isUpdatingName = pendingField === 'general' && updateWorkspaceMutation.isPending
+  const isSendingInvitation = pendingField === 'people' && sendInvitationMutation.isPending
 
   return (
     <div className="flex h-screen flex-col bg-white">
@@ -156,20 +238,6 @@ export default function WorkspaceSettingsPage() {
         </aside>
 
         <main className="flex-1 overflow-auto">
-          <div className="border-b border-black/10 flex items-center justify-center gap-2.5 px-4 py-2.5">
-            {workspaceTabs.map((tab) => (
-              <Button
-                key={tab.value}
-                variant="ghost"
-                className={`h-auto rounded-lg border border-black/10 px-2.5 py-2 text-sm font-normal ${
-                  tab.isActive ? 'bg-[#e3e3e3]' : 'bg-transparent'
-                }`}
-              >
-                <span className="text-sm font-normal text-black">{tab.label}</span>
-              </Button>
-            ))}
-          </div>
-
           <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-16 px-12 py-14">
             {activeSection === 'general' ? (
               <section className="flex flex-col gap-10">
@@ -222,26 +290,82 @@ export default function WorkspaceSettingsPage() {
             ) : (
               <section className="flex flex-col gap-10">
                 <header className="flex flex-col gap-4">
-                  <h1 className="text-[15px] font-normal text-black">워크스페이스 멤버 추가</h1>
+                  <h1 className="text-[15px] font-normal text-black">워크스페이스 멤버</h1>
                   <div className="h-px w-full bg-black/10" />
                 </header>
 
-                <div className="flex flex-col gap-3">
-                  <label className="text-sm font-normal text-black">이메일</label>
-                  <Input
-                    disabled
-                    className="h-[30px] rounded-lg border-0 bg-[#eaeaea] px-[10px] text-sm opacity-60"
-                    placeholder="이메일"
-                  />
-                  <p className="text-[10px] font-normal text-black/50">추가할 사용자의 이메일을 입력해주세요.</p>
-                  <Button
-                    type="button"
-                    disabled
-                    className="h-[30px] w-[90px] rounded-lg bg-[#0c98e9] px-[10px] text-sm font-normal text-white opacity-60"
-                  >
-                    추가하기
-                  </Button>
+                {/* 멤버 목록 */}
+                <div className="flex flex-col gap-4">
+                  <h2 className="text-sm font-normal text-black">멤버 목록</h2>
+                  {isMembersLoading ? (
+                    <div className="text-sm text-black/50">로딩 중...</div>
+                  ) : members && members.length > 0 ? (
+                    <div className="flex flex-col gap-2">
+                      {members.map((member) => (
+                        <div
+                          key={member.memberId}
+                          className="flex items-center justify-between rounded-lg border border-black/10 bg-white px-4 py-3"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#eaeaea] text-xs font-medium text-black">
+                              {getMemberInitials(member)}
+                            </div>
+                            <div className="flex flex-col">
+                              <span className="text-sm font-normal text-black">
+                                {member.user.name || member.user.email}
+                              </span>
+                              <span className="text-[10px] text-black/50">{member.user.email}</span>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="text-xs text-black/50">{getRoleLabel(member.role)}</span>
+                            {canRemoveMember &&
+                              member.role !== 'OWNER' &&
+                              member.user.id !== user?.id && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleRemoveMember(member)}
+                                  disabled={removeMemberMutation.isPending}
+                                  className="h-6 w-6 p-0 text-red-500 hover:bg-red-50 hover:text-red-600"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-sm text-black/50">멤버가 없습니다.</div>
+                  )}
                 </div>
+
+                {/* 멤버 추가 */}
+                {canRemoveMember && (
+                  <div className="flex flex-col gap-3">
+                    <h2 className="text-sm font-normal text-black">멤버 추가</h2>
+                    <label className="text-sm font-normal text-black">이메일</label>
+                    <Input
+                      value={memberEmail}
+                      onChange={(event) => setMemberEmail(event.target.value)}
+                      disabled={isSendingInvitation}
+                      className="h-[30px] rounded-lg border-0 bg-[#eaeaea] px-[10px] text-sm"
+                      placeholder="이메일"
+                      type="email"
+                    />
+                    <p className="text-[10px] font-normal text-black/50">추가할 사용자의 이메일을 입력해주세요.</p>
+                    <Button
+                      type="button"
+                      onClick={handleSendInvitation}
+                      disabled={isSendingInvitation || !memberEmail.trim()}
+                      className="h-[30px] w-[90px] rounded-lg bg-[#0c98e9] px-[10px] text-sm font-normal text-white hover:bg-[#0c98e9]/90 disabled:opacity-50"
+                    >
+                      {isSendingInvitation ? '전송 중...' : '추가하기'}
+                    </Button>
+                  </div>
+                )}
               </section>
             )}
           </div>

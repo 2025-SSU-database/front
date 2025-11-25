@@ -1,6 +1,6 @@
 'use client'
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { UserAvatar } from "@/components/ui/user-avatar"
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -22,7 +22,7 @@ import { useAuth } from "@/hooks/auth/useAuth"
 export const GlobalNavigation = () => {
   const router = useRouter()
   const { setTheme } = useTheme()
-  const { logout } = useAuth()
+  const { user, logout } = useAuth()
   
   const handleLogout = () => {
     logout()
@@ -37,9 +37,9 @@ export const GlobalNavigation = () => {
     
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Avatar className="cursor-pointer">
-            <AvatarFallback>CN</AvatarFallback>
-          </Avatar>
+          <div className="cursor-pointer">
+            <UserAvatar user={user} />
+          </div>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuGroup>

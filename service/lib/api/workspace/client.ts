@@ -1,4 +1,4 @@
-import { CreateWorkspacePayload, WorkspaceProfile } from '@/types/workspace';
+import { CreateWorkspacePayload, WorkspaceProfile, WorkspaceMember } from '@/types/workspace';
 import apiClient from '../client';
 import { UpdateWorkspaceProfilePayload } from '@/types/workspace';
 
@@ -43,4 +43,25 @@ export const createWorkspace = async (workspace: CreateWorkspacePayload): Promis
 export const updateWorkspaceProfile = async (workspaceId: string, payload: UpdateWorkspaceProfilePayload): Promise<WorkspaceProfile> => {
   const response = await apiClient.patch<WorkspaceProfile>(`/api/workspaces/${workspaceId}`, payload);
   return response.data;
+};
+
+/**
+ * 워크스페이스 멤버 목록 조회
+ * 
+ * @param workspaceId 워크스페이스 ID
+ * @returns 워크스페이스 멤버 목록
+ */
+export const getWorkspaceMembers = async (workspaceId: string): Promise<WorkspaceMember[]> => {
+  const response = await apiClient.get<WorkspaceMember[]>(`/api/workspaces/${workspaceId}/members`);
+  return response.data;
+};
+
+/**
+ * 워크스페이스 멤버 삭제
+ * 
+ * @param workspaceId 워크스페이스 ID
+ * @param memberId 멤버 ID
+ */
+export const removeWorkspaceMember = async (workspaceId: string, memberId: number): Promise<void> => {
+  await apiClient.delete(`/api/workspaces/${workspaceId}/members/${memberId}`);
 };

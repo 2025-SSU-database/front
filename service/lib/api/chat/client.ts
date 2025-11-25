@@ -2,37 +2,6 @@
 
 import { getSession } from 'next-auth/react';
 
-/**
- * 클라이언트 사이드에서 사용할 baseURL 결정
- */
-function getClientBaseURL(): string {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
-  
-  // HTTP인 경우 프록시 경로 사용 (브라우저는 같은 도메인으로 요청)
-  if (apiUrl.startsWith('http://')) {
-    return '/api-proxy';
-  }
-  
-  // HTTPS인 경우 직접 사용
-  return apiUrl;
-}
-
-/**
- * 인증 헤더 가져오기
- */
-async function getAuthHeaders(): Promise<HeadersInit> {
-  const session = await getSession();
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-  };
-  
-  if (session && session.accessToken) {
-    headers['Authorization'] = `Bearer ${session.accessToken}`;
-  }
-  
-  return headers;
-}
-
 export interface ChatStreamRequest {
   message: string;
   thread_id?: string | null;
@@ -57,6 +26,22 @@ export interface ChatEvent {
 export type ChatEventCallback = (event: ChatEvent) => void;
 
 /**
+ * 클라이언트 사이드에서 사용할 baseURL 결정
+ * HTTP API URL인 경우 프록시 경로 사용 (Mixed Content 문제 해결)
+ */
+function getClientBaseURL(): string {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+  
+  // HTTP인 경우 프록시 경로 사용 (브라우저는 같은 도메인으로 요청)
+  if (apiUrl.startsWith('http://')) {
+    return '/api-proxy';
+  }
+  
+  // HTTPS인 경우 직접 사용
+  return apiUrl;
+}
+
+/**
  * Chat 스트림 시작
  * 
  * @param request - 채팅 요청 데이터
@@ -67,18 +52,31 @@ export async function startChatStream(
   request: ChatStreamRequest,
   onEvent: ChatEventCallback
 ): Promise<AbortController> {
-  const baseURL = getClientBaseURL();
-  const headers = await getAuthHeaders();
-  
   const abortController = new AbortController();
   
   try {
-    const response = await fetch(`${baseURL}/agent/chat/stream`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(request),
-      signal: abortController.signal,
-    });
+    // Get session and access token
+    const session = await getSession();
+    if (!session?.accessToken) {
+      throw new Error('No access token found. Please log in.');
+    }
+
+    const accessToken = session.accessToken as string;
+    const baseURL = getClientBaseURL();
+
+    // Stream from backend using fetch (axios doesn't support stream in browser)
+    const response = await fetch(
+      `${baseURL}/agent/chat/stream`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(request),
+        signal: abortController.signal,
+      }
+    );
 
     if (!response.ok) {
       throw new Error(`서버 오류가 발생했습니다: ${response.statusText}`);
@@ -107,7 +105,7 @@ export async function startChatStream(
           buffer = lines.pop() || '';
 
           for (const line of lines) {
-            if (line.startsWith('data: ')) {
+            if (line.trim() && line.startsWith('data: ')) {
               const data = line.slice(6);
               
               if (data === '[DONE]') {
@@ -128,6 +126,8 @@ export async function startChatStream(
         if (error.name !== 'AbortError') {
           throw error;
         }
+      } finally {
+        reader.releaseLock();
       }
     };
 
@@ -158,18 +158,31 @@ export async function resumeChatStream(
   request: ChatResumeRequest,
   onEvent: ChatEventCallback
 ): Promise<AbortController> {
-  const baseURL = getClientBaseURL();
-  const headers = await getAuthHeaders();
-  
   const abortController = new AbortController();
   
   try {
-    const response = await fetch(`${baseURL}/agent/chat/resume`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(request),
-      signal: abortController.signal,
-    });
+    // Get session and access token
+    const session = await getSession();
+    if (!session?.accessToken) {
+      throw new Error('No access token found. Please log in.');
+    }
+
+    const accessToken = session.accessToken as string;
+    const baseURL = getClientBaseURL();
+
+    // Stream from backend using fetch (axios doesn't support stream in browser)
+    const response = await fetch(
+      `${baseURL}/agent/chat/resume`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(request),
+        signal: abortController.signal,
+      }
+    );
 
     if (!response.ok) {
       throw new Error(`서버 오류가 발생했습니다: ${response.statusText}`);
@@ -198,7 +211,7 @@ export async function resumeChatStream(
           buffer = lines.pop() || '';
 
           for (const line of lines) {
-            if (line.startsWith('data: ')) {
+            if (line.trim() && line.startsWith('data: ')) {
               const data = line.slice(6);
               
               if (data === '[DONE]') {
@@ -210,7 +223,7 @@ export async function resumeChatStream(
                 const event: ChatEvent = JSON.parse(data);
                 onEvent(event);
               } catch (e) {
-                console.error('JSON 파싱 오류:', e);
+                console.error('JSON 파싱 오류:', e, 'raw:', data);
               }
             }
           }
@@ -219,6 +232,8 @@ export async function resumeChatStream(
         if (error.name !== 'AbortError') {
           throw error;
         }
+      } finally {
+        reader.releaseLock();
       }
     };
 

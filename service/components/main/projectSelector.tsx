@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { ChevronDown, Plus } from "lucide-react"
-import { useRouter } from "next/navigation"
+import { useRouter, useParams } from "next/navigation"
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
@@ -18,9 +18,22 @@ import { CreateProjectSheet } from "./project/CreateProjectSheet"
 
 export const ProjectSelector = () => {
   const router = useRouter()
+  const params = useParams<{projectId?: string}>()
   const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false)
 
   const { projects, selectedWorkspaceID, selectedProjectID, setSelectedProjectID} = useAppGlobalContext()
+
+  // URL 파라미터가 변경될 때 selectedProjectID 업데이트
+  useEffect(() => {
+    if (params.projectId) {
+      const projectIdNum = Number(params.projectId)
+      if (!isNaN(projectIdNum) && projectIdNum !== selectedProjectID) {
+        setSelectedProjectID(projectIdNum)
+      }
+    } else if (selectedProjectID !== null) {
+      setSelectedProjectID(null)
+    }
+  }, [params.projectId, selectedProjectID, setSelectedProjectID])
 
   const handleViewAllProjects = () => {
     router.push(`/workspace/${selectedWorkspaceID}`)
@@ -52,13 +65,16 @@ export const ProjectSelector = () => {
       </>
     )
   }
+  const selectedProject = projects.find((value) => value.id === selectedProjectID) || 
+    (params.projectId ? projects.find((value) => value.id === Number(params.projectId)) : null)
+
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="gap-2">
             <span className="text-sm text-muted-foreground">
-              {projects.find((value) => value.id === selectedProjectID)?.name || '프로젝트를 선택해주세요'}
+              {selectedProject?.name || '프로젝트를 선택해주세요'}
             </span>
             <ChevronDown className="h-4 w-4" />
           </Button>

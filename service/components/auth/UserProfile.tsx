@@ -2,7 +2,7 @@
 
 import { useAuth } from '@/hooks/auth/useAuth';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { UserAvatar } from '@/components/ui/user-avatar';
 
 /**
  * UserProfile Component
@@ -36,12 +36,7 @@ export function UserProfile() {
 
   return (
     <div className="flex items-center gap-3">
-      <Avatar>
-        <AvatarImage src={user?.image} alt={user?.name || user?.email || ''} />
-        <AvatarFallback>
-          {user?.email?.charAt(0).toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      <UserAvatar user={user} />
       
       <div className="flex flex-col">
         <span className="text-sm font-medium">

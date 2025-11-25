@@ -3,21 +3,16 @@ import {Metadata} from "next";
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-import ClientSignup from './ClientSignup';
-import LoginProvider from '../login/LoginProvider';
+import ClientLogin from './ClientLogin';
 
 export const metadata: Metadata = {
-  title: "signup",
+  title: "login",
   icons: {
     icon: "/images/favicon.ico",
   },
 };
 
 export default function Page() {
-  return (
-    <LoginProvider>
-      <ClientSignup/>
-    </LoginProvider>
-  );
+  return <ClientLogin/>;
 }
 

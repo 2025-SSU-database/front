@@ -1,8 +1,8 @@
 'use client'
 
-import { useMemo, useState } from "react"
+import { useMemo, useState, useEffect } from "react"
 import { ChevronDown, Plus } from "lucide-react"
-import { useRouter } from "next/navigation"
+import { useRouter, useParams } from "next/navigation"
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
@@ -15,15 +15,23 @@ import {
 import { Button } from "../ui/button"
 import { useWorkspaceProfile } from "@/hooks/workspace/useWorkspaceProfile"
 import { WorkspaceProfile } from "@/types/workspace"
-import { CreateWorkspaceSheet } from "./workspace/CreateWorkspaceSheet"
+import { CreateWorkspaceDialog } from "./workspace/CreateWorkspaceDialog"
 import { useAppGlobalContext } from "@/context/AppGlobalContext"
 
 export const WorkspaceSelector = () => {
   const router = useRouter()
+  const params = useParams<{workspaceId?: string}>()
   const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false)
 
   const { data: workspaces, isLoading } = useWorkspaceProfile()
   const { selectedWorkspaceID, setSelectedWorkspaceID } = useAppGlobalContext()
+
+  // URL 파라미터가 변경될 때 selectedWorkspaceID 업데이트
+  useEffect(() => {
+    if (params.workspaceId && params.workspaceId !== selectedWorkspaceID) {
+      setSelectedWorkspaceID(params.workspaceId)
+    }
+  }, [params.workspaceId, selectedWorkspaceID, setSelectedWorkspaceID])
 
   const handleWorkspaceChange = (workspace: WorkspaceProfile) => {
     setSelectedWorkspaceID(workspace.id)
@@ -44,7 +52,7 @@ export const WorkspaceSelector = () => {
         .join('')
         .toUpperCase()
 
-  }, [selectedWorkspaceID])  
+  }, [])  
 
   // 로딩 중
   if (isLoading) {
@@ -72,7 +80,7 @@ export const WorkspaceSelector = () => {
             워크스페이스가 없습니다
           </span>
         </Button>
-        <CreateWorkspaceSheet 
+        <CreateWorkspaceDialog 
           open={isCreateSheetOpen}
           onOpenChange={setIsCreateSheetOpen}
         />
@@ -80,15 +88,17 @@ export const WorkspaceSelector = () => {
     )
   }
   
+  const selectedWorkspace = workspaces.find(workspace => workspace.id === selectedWorkspaceID) || workspaces.find(workspace => workspace.id === params.workspaceId) || workspaces[0]
+
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="gap-2 px-2">
             <div className="w-8 h-8 rounded bg-primary text-primary-foreground flex items-center justify-center text-sm font-medium">
-              {getInitials(workspaces.find(workspace => workspace.id === selectedWorkspaceID)?.name ?? '')}
+              {selectedWorkspace ? getInitials(selectedWorkspace.name) : ''}
             </div>
-            <span className="text-sm font-medium">{workspaces.find(workspace => workspace.id === selectedWorkspaceID)?.name ?? ''}</span>
+            <span className="text-sm font-medium">{selectedWorkspace?.name ?? ''}</span>
             <ChevronDown className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
@@ -125,7 +135,7 @@ export const WorkspaceSelector = () => {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <CreateWorkspaceSheet 
+      <CreateWorkspaceDialog 
         open={isCreateSheetOpen}
         onOpenChange={setIsCreateSheetOpen}
       />

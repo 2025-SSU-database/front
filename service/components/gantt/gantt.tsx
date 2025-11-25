@@ -47,6 +47,12 @@ const useGantt = () => {
   return context
 }
 
+// Hook to get date range
+export const useGanttDateRange = () => {
+  const gantt = useGantt()
+  return calculateDateRange(gantt.features, gantt.range)
+}
+
 // Date utilities
 const getDaysInMonth = (date: Date) => {
   return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
@@ -83,12 +89,25 @@ const getStartOfMonth = (date: Date) => {
 }
 
 // Calculate date range for timeline
-const calculateDateRange = (features: GanttFeature[], range: GanttRange) => {
+const calculateDateRange = (features: GanttFeature[], range: GanttRange, currentDate?: Date) => {
+  const baseDate = currentDate || new Date()
+
   if (features.length === 0) {
-    const today = new Date()
-    return {
-      start: addDays(today, -30),
-      end: addDays(today, 30),
+    if (range === 'daily') {
+      return {
+        start: addDays(baseDate, -14),
+        end: addDays(baseDate, 14),
+      }
+    } else if (range === 'weekly') {
+      return {
+        start: addDays(baseDate, -28),
+        end: addDays(baseDate, 28),
+      }
+    } else {
+      return {
+        start: addDays(baseDate, -90),
+        end: addDays(baseDate, 90),
+      }
     }
   }
 
@@ -106,23 +125,27 @@ const calculateDateRange = (features: GanttFeature[], range: GanttRange) => {
 
 // Generate timeline columns
 const generateTimelineColumns = (start: Date, end: Date, range: GanttRange) => {
-  const columns: { date: Date; label: string }[] = []
+  const columns: { date: Date; label: string; dayLabel?: string }[] = []
   let current = new Date(start)
 
   if (range === 'daily') {
     while (current <= end) {
+      const dayName = current.toLocaleDateString('ko-KR', { weekday: 'short' })
+      const dayNumber = current.getDate()
       columns.push({
         date: new Date(current),
-        label: formatDate(current, 'short'),
+        label: `${dayNumber}일`,
+        dayLabel: dayName,
       })
       current = addDays(current, 1)
     }
   } else if (range === 'weekly') {
     current = getStartOfWeek(current)
     while (current <= end) {
+      const weekEnd = addDays(current, 6)
       columns.push({
         date: new Date(current),
-        label: `Week ${Math.ceil((current.getDate()) / 7)}`,
+        label: `${formatDate(current, 'short')} - ${formatDate(weekEnd, 'short')}`,
       })
       current = addDays(current, 7)
     }
@@ -285,33 +308,54 @@ interface GanttTimelineProps {
 }
 
 export const GanttTimeline: FC<GanttTimelineProps> = ({ children, className }) => {
-  return <div className={cn('flex-1 overflow-x-auto', className)}>{children}</div>
+  return <div className={cn('flex-1 overflow-x-auto overflow-y-hidden', className)}>{children}</div>
 }
 
 interface GanttHeaderProps {
   className?: string
+  onColumnHover?: (columnIndex: number | null, date: Date | null) => void
 }
 
-export const GanttHeader: FC<GanttHeaderProps> = ({ className }) => {
+export const GanttHeader: FC<GanttHeaderProps> = ({ className, onColumnHover }) => {
   const gantt = useGantt()
   const { start, end } = calculateDateRange(gantt.features, gantt.range)
   const columns = generateTimelineColumns(start, end, gantt.range)
+  const totalWidth = columns.length * gantt.columnWidth
+
+  // Calculate position for a date
+  const getDatePosition = (date: Date): number => {
+    const daysDiff = (date.getTime() - start.getTime()) / (24 * 60 * 60 * 1000)
+    return daysDiff * gantt.columnWidth
+  }
 
   return (
     <div
       className={cn('sticky top-0 z-10 bg-background border-b', className)}
-      style={{ height: gantt.rowHeight }}
+      style={{ height: gantt.rowHeight, width: `${totalWidth}px`, minWidth: '100%' }}
     >
       <div className="flex">
-        {columns.map((col, index) => (
-          <div
-            key={index}
-            className="border-r px-2 py-1 text-xs font-medium text-muted-foreground"
-            style={{ width: gantt.columnWidth }}
-          >
-            {col.label}
-          </div>
-        ))}
+        {columns.map((col, index) => {
+          const isToday = col.date.toDateString() === new Date().toDateString()
+          return (
+            <div
+              key={index}
+              className={cn(
+                "border-r px-2 py-1 text-xs font-medium flex flex-col items-center justify-center relative",
+                isToday && "bg-blue-50 border-blue-200",
+                className
+              )}
+              style={{ width: gantt.columnWidth, minWidth: gantt.columnWidth }}
+              onMouseEnter={() => onColumnHover?.(index, col.date)}
+              onMouseLeave={() => onColumnHover?.(null, null)}
+              data-date-position={getDatePosition(col.date)}
+            >
+              {gantt.range === 'daily' && col.dayLabel && (
+                <div className="text-[10px] text-muted-foreground mb-0.5">{col.dayLabel}</div>
+              )}
+              <div className={cn(isToday && "text-blue-600 font-semibold")}>{col.label}</div>
+            </div>
+          )
+        })}
       </div>
     </div>
   )
@@ -324,6 +368,10 @@ interface GanttFeatureListProps {
 
 export const GanttFeatureList: FC<GanttFeatureListProps> = ({ children, className }) => {
   const gantt = useGantt()
+  const { start, end } = calculateDateRange(gantt.features, gantt.range)
+  const columns = generateTimelineColumns(start, end, gantt.range)
+  const totalWidth = columns.length * gantt.columnWidth
+
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor)
@@ -352,7 +400,9 @@ export const GanttFeatureList: FC<GanttFeatureListProps> = ({ children, classNam
       onDragEnd={handleDragEnd}
     >
       <SortableContext items={gantt.features.map((f) => f.id)}>
-        <div className={cn('relative', className)}>{children}</div>
+        <div className={cn('relative', className)} style={{ width: `${totalWidth}px`, minWidth: '100%' }}>
+          {children}
+        </div>
       </SortableContext>
     </DndContext>
   )
@@ -361,13 +411,76 @@ export const GanttFeatureList: FC<GanttFeatureListProps> = ({ children, classNam
 interface GanttFeatureListGroupProps {
   children: ReactNode
   className?: string
+  sprintId?: number
+  onRowHover?: (sprintId: number | null) => void
+  hoveredDate?: Date | null
+  showAddButton?: boolean
+  onAddClick?: () => void
+  addButtonContent?: ReactNode
+  offsetHeight?: number
+  onRowClick?: (date: Date) => void
 }
 
 export const GanttFeatureListGroup: FC<GanttFeatureListGroupProps> = ({
   children,
   className,
+  sprintId,
+  onRowHover,
+  hoveredDate,
+  showAddButton,
+  onAddClick,
+  addButtonContent,
+  offsetHeight = 0,
+  onRowClick,
 }) => {
-  return <div className={cn('', className)}>{children}</div>
+  const gantt = useGantt()
+  const { start } = calculateDateRange(gantt.features, gantt.range)
+
+  // Calculate position for a date
+  const getDatePosition = (date: Date): number => {
+    const daysDiff = (date.getTime() - start.getTime()) / (24 * 60 * 60 * 1000)
+    return daysDiff * gantt.columnWidth
+  }
+
+  const handleRowClick = (e: React.MouseEvent) => {
+    if (!onRowClick) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const days = Math.floor(x / gantt.columnWidth)
+    const date = addDays(start, days)
+    onRowClick(date)
+  }
+
+  return (
+    <div
+      className={cn('relative border-b border-gray-200', className)}
+      style={{
+        minHeight: gantt.rowHeight,
+        paddingTop: offsetHeight > 0 ? `${offsetHeight}px` : undefined
+      }}
+      onMouseEnter={() => sprintId && onRowHover?.(sprintId)}
+      onMouseLeave={() => onRowHover?.(null)}
+      onClick={handleRowClick}
+    >
+      {children}
+      {showAddButton && hoveredDate && (
+        <div
+          className="absolute top-1/2 -translate-y-1/2 z-30 pointer-events-auto"
+          style={{
+            left: `${getDatePosition(hoveredDate)}px`,
+            transform: 'translateX(-50%)'
+          }}
+          onMouseEnter={() => sprintId && onRowHover?.(sprintId)}
+          onClick={(e) => {
+            e.stopPropagation()
+            onAddClick?.()
+          }}
+        >
+          {addButtonContent}
+        </div>
+      )}
+    </div>
+  )
 }
 
 interface GanttFeatureItemProps {
@@ -375,6 +488,7 @@ interface GanttFeatureItemProps {
   onMove?: (id: number, startAt: Date, endAt: Date) => void
   children?: ReactNode
   className?: string
+  onClick?: (e: React.MouseEvent) => void
 }
 
 export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
@@ -382,6 +496,7 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
   onMove,
   children,
   className,
+  onClick,
 }) => {
   const gantt = useGantt()
   const { start } = calculateDateRange(gantt.features, gantt.range)
@@ -409,12 +524,17 @@ export const GanttFeatureItem: FC<GanttFeatureItemProps> = ({
       ref={setNodeRef}
       style={style}
       className={cn(
-        'absolute top-0 h-8 rounded px-2 flex items-center gap-2 bg-primary/20 border border-primary/40 cursor-move',
-        isDragging && 'shadow-lg z-50',
+        'absolute top-0 h-8 rounded-md px-2 flex items-center gap-2 bg-white border shadow-sm cursor-move hover:shadow-md transition-shadow',
+        isDragging && 'shadow-lg z-50 opacity-80',
         className
       )}
       {...attributes}
       {...listeners}
+
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick?.(e)
+      }}
     >
       {children || <span className="text-xs truncate">{feature.title}</span>}
     </div>

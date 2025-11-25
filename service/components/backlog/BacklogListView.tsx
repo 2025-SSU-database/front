@@ -19,6 +19,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { BacklogSummary, BacklogStatus } from '@/types/backlog'
 import { Item, ItemContent } from '@/components/ui/item'
 import { GripVertical } from 'lucide-react'
+import { UserAvatar } from '@/components/ui/user-avatar'
 
 interface BacklogListViewProps {
   backlogs: BacklogSummary[]
@@ -51,29 +52,62 @@ const SortableBacklogItem = ({
     opacity: isDragging ? 0.5 : 1,
   }
 
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString)
+    const day = String(date.getDate()).padStart(2, '0')
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const year = String(date.getFullYear()).slice(2)
+    return `${day}.${month}.${year}`
+  }
+
   return (
     <div ref={setNodeRef} style={style}>
       <Item
         asChild
         className={`cursor-pointer transition ${
           isSelected ? 'bg-blue-50 border-blue-300' : ''
-        } ${isDragging ? 'shadow-lg' : ''}`}
+        } ${isDragging ? 'shadow-lg' : ''} p-0 gap-0`}
       >
-        <ItemContent onClick={onClick} className="flex items-center gap-2">
+        <div className="flex items-center w-full p-3 hover:bg-accent/50 rounded-md" onClick={onClick}>
+          {/* Drag Handle */}
           <div
             {...attributes}
             {...listeners}
-            className="cursor-grab active:cursor-grabbing p-1 hover:bg-gray-100 rounded"
+            className="cursor-grab active:cursor-grabbing p-2 mr-2 hover:bg-gray-100 rounded shrink-0"
+            onClick={(e) => e.stopPropagation()}
           >
             <GripVertical className="w-4 h-4 text-gray-400" />
           </div>
-          <div className="flex-1">
-            <div className="font-medium">{backlog.title}</div>
-            <div className="text-sm text-gray-500">
-              Priority: {backlog.priority} • {backlog.status}
+
+          {/* Priority */}
+          <div className="w-24 shrink-0 flex justify-center mr-4">
+            <div className="bg-[#f9f9f9] px-2 py-1 rounded text-sm font-medium text-black">
+              Priority: {backlog.priority}
             </div>
           </div>
-        </ItemContent>
+
+          {/* Status */}
+          <div className="w-24 shrink-0 flex justify-center mr-4">
+            <div className="bg-[#f9f9f9] px-2 py-1 rounded text-sm font-medium text-black truncate max-w-full text-center">
+              {backlog.status}
+            </div>
+          </div>
+
+          {/* Title */}
+          <div className="flex-1 font-medium text-base truncate mr-4">
+            {backlog.title}
+          </div>
+
+          {/* Date */}
+          <div className="w-24 shrink-0 text-sm text-gray-500 text-right mr-4">
+            {formatDate(backlog.updatedAt)}
+          </div>
+
+          {/* Assignee Avatar */}
+          <div className="shrink-0">
+             <UserAvatar user={backlog.assignee} className="h-8 w-8" showUnassigned />
+          </div>
+        </div>
       </Item>
     </div>
   )
@@ -124,4 +158,3 @@ export const BacklogListView = ({
     </DndContext>
   )
 }
-

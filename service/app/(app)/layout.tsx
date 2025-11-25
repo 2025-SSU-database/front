@@ -1,8 +1,9 @@
 import { Metadata } from "next";
 import { extractSubdomainFromHost } from "@/lib/utils/host";
 import { headers } from "next/headers";
-
 import ClientLayout from "./clientLayout";
+import Providers from "./providers";
+import AppLayoutWrapper from "./layoutWrapper";
 
 export async function generateMetadata(): Promise<Metadata> {
   const headersList = await headers();
@@ -22,16 +23,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const Layout = async ({ children }: { children: React.ReactNode}) => {
-  const headersList = await headers()
-  const host = headersList.get('host') || ''
-  const subdomain = extractSubdomainFromHost(host)
-
   return (
-    <div className="w-full">
-      <ClientLayout workspaceId={subdomain}>
+    <Providers>
+      <AppLayoutWrapper>
         {children}
-      </ClientLayout>
-    </div>
+      </AppLayoutWrapper>
+    </Providers>
   );
 };
 

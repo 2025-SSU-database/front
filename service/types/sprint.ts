@@ -9,3 +9,11 @@ export interface Sprint {
   createdAt: ISODateString
   updatedAt: ISODateString
 }
+
+export interface CreateSprintPayload {
+  name: string
+  sprintNumber: number
+  goal: string
+  startDate: string
+  endDate: string
+}

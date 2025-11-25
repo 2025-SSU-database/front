@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { protocol, rootDomain } from '@/lib/utils/host';
 import { getSession } from 'next-auth/react';
@@ -14,6 +14,8 @@ import { createUser, checkSubdomainAvailability } from '@/lib/api/user/client';
 const ClientSignup = () => {
   const { isLoading, isAuthenticated, session } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const inviteCode = searchParams.get('inviteCode');
   const [name, setName] = useState('');
   const [subdomain, setSubdomain] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -33,6 +35,13 @@ const ClientSignup = () => {
     // 이미 회원가입이 완료된 경우 (needsSignup이 false인 경우)
     if (!isLoading && isAuthenticated && session && !session.needsSignup) {
       console.log('✅ 이미 회원가입 완료 - 워크스페이스로 리다이렉트');
+      
+      // 초대 코드가 있으면 초대 페이지로 리다이렉트
+      if (inviteCode) {
+        router.push(`/invite?code=${inviteCode}`);
+        return;
+      }
+      
       if (session.user?.subdomain) {
         const subdomain = session.user.subdomain;
         const targetHost = `${subdomain}.${rootDomain}`;
@@ -43,7 +52,7 @@ const ClientSignup = () => {
       }
       return;
     }
-  }, [isLoading, isAuthenticated, session, router]);
+  }, [isLoading, isAuthenticated, session, router, inviteCode]);
 
   // 서브도메인 유효성 검사
   const validateSubdomain = (subdomainToCheck: string): string | null => {
@@ -151,8 +160,15 @@ const ClientSignup = () => {
         subdomain: subdomain,
       });
 
-      // 회원가입 완료 후 세션 새로고침
-      window.location.reload();
+      // 회원가입 완료 후 초대 코드가 있으면 초대 페이지로 이동 (세션 새로고침 포함)
+      if (inviteCode) {
+        // 세션을 새로고침하기 위해 잠시 대기 후 이동
+        await new Promise(resolve => setTimeout(resolve, 500));
+        // 세션 새로고침을 위해 window.location 사용
+        window.location.href = `/invite?code=${inviteCode}`;
+      } else {
+        window.location.reload();
+      }
     } catch (err) {
       console.error('회원가입 실패:', err);
       if (err instanceof Error) {
@@ -183,12 +199,10 @@ const ClientSignup = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#f9fafb' }}>
-      <Card className="w-full max-w-md p-8 space-y-6" style={{ backgroundColor: '#ffffff' }}>
-        <div className="text-center space-y-2">
-          <h1 className="text-3xl font-bold" style={{ color: '#111827' }}>회원가입</h1>
-          <p style={{ color: '#4b5563' }}>추가 정보를 입력해주세요</p>
-        </div>
+    <div className="w-full max-w-md mx-auto min-h-screen flex flex-col justify-center">
+      <div className="text-center space-y-2">
+        <h1 className="text-3xl font-bold" style={{ color: '#111827' }}>Create Workspace</h1>
+      </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
@@ -281,19 +295,6 @@ const ClientSignup = () => {
             {isSubmitting ? '처리 중...' : '회원가입 완료'}
           </Button>
         </form>
-
-        <div className="text-center text-sm" style={{ color: '#4b5563' }}>
-          <p>이미 계정이 있으신가요?{' '}
-            <button
-              onClick={() => router.push('/login')}
-              className="hover:underline"
-              style={{ color: '#2563eb' }}
-            >
-              로그인
-            </button>
-          </p>
-        </div>
-      </Card>
     </div>
   );
 };

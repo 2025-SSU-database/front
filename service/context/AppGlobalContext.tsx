@@ -33,11 +33,29 @@ export const AppGlobalContextProvider = ({ children } : { children: React.ReactN
   const { workspaceId, projectId } = useParams<{workspaceId: string, projectId: string}>()
   // state
   const [loading, setLoading] = useState<boolean>(true);
-  const [selectedProjectID, setSelectedProjectID] = useState<number | null>(Number(projectId) ?? null)
-  const [selectedWorkspaceID, setSelectedWorkspaceID] = useState<string | null>(workspaceId ?? null)
+  const [selectedProjectID, setSelectedProjectID] = useState<number | null>(null)
+  const [selectedWorkspaceID, setSelectedWorkspaceID] = useState<string | null>(null)
 
   //hooks
   const { projects } = useProject(workspaceId)
+
+  // URL 파라미터가 변경될 때 state 업데이트
+  useEffect(() => {
+    if (workspaceId) {
+      setSelectedWorkspaceID(workspaceId)
+    }
+  }, [workspaceId])
+
+  useEffect(() => {
+    if (projectId) {
+      const projectIdNum = Number(projectId)
+      if (!isNaN(projectIdNum)) {
+        setSelectedProjectID(projectIdNum)
+      }
+    } else {
+      setSelectedProjectID(null)
+    }
+  }, [projectId])
 
   const getSelectedProject = (projectID: number) => {
 

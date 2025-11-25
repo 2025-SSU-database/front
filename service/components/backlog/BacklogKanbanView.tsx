@@ -8,8 +8,6 @@ import {
   useSensor,
   useSensors,
   DragEndEvent,
-  DragOverEvent,
-  DragStartEvent,
   useDroppable,
 } from '@dnd-kit/core'
 import {
@@ -22,7 +20,7 @@ import { BacklogSummary, BacklogStatus, BacklogStatusType } from '@/types/backlo
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { GripVertical } from 'lucide-react'
-import { useState } from 'react'
+// import { useState } from 'react'
 
 interface BacklogKanbanViewProps {
   backlogs: BacklogSummary[]
@@ -121,7 +119,7 @@ const KanbanColumn = ({
   return (
     <div
       ref={setNodeRef}
-      className={`flex-1 min-w-[250px] ${isOver ? 'ring-2 ring-blue-500 rounded-lg' : ''}`}
+      className={`flex-1 min-w-[280px] max-w-[350px] ${isOver ? 'ring-2 ring-blue-500 rounded-lg' : ''}`}
     >
       <Card className="h-full flex flex-col">
         <CardHeader className="pb-3">
@@ -161,17 +159,21 @@ export const BacklogKanbanView = ({
   selectedBacklogId,
 }: BacklogKanbanViewProps) => {
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
     useSensor(KeyboardSensor)
   )
 
-  const [activeId, setActiveId] = useState<number | null>(null)
+  // const [activeId, setActiveId] = useState<number | null>(null)
 
-  const handleDragStart = (event: DragStartEvent) => {
-    setActiveId(event.active.id as number)
+  const handleDragStart = () => {
+    // setActiveId(event.active.id as number) // 필요한 경우 사용
   }
 
-  const handleDragOver = (event: DragOverEvent) => {
+  const handleDragOver = () => {
     // 드래그 오버 시 시각적 피드백만 제공
     // 실제 상태 변경은 handleDragEnd에서 처리
   }
@@ -179,7 +181,7 @@ export const BacklogKanbanView = ({
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
 
-    setActiveId(null)
+    // setActiveId(null)
 
     if (!over) return
 
@@ -214,16 +216,18 @@ export const BacklogKanbanView = ({
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex gap-4 h-full overflow-x-auto">
-        {statusOrder.map((status) => (
-          <KanbanColumn
-            key={status}
-            status={status}
-            backlogs={backlogsByStatus[status]}
-            selectedBacklogId={selectedBacklogId}
-            onItemClick={onItemClick}
-          />
-        ))}
+      <div className="h-full w-full px-6 py-6 overflow-x-auto overflow-y-hidden">
+        <div className="flex gap-4 h-full pb-4" style={{ minWidth: 'max-content' }}>
+          {statusOrder.map((status) => (
+            <KanbanColumn
+              key={status}
+              status={status}
+              backlogs={backlogsByStatus[status]}
+              selectedBacklogId={selectedBacklogId}
+              onItemClick={onItemClick}
+            />
+          ))}
+        </div>
       </div>
     </DndContext>
   )

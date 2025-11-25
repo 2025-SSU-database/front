@@ -19,6 +19,7 @@ export interface BacklogSummary {
   priority: number
   updatedAt: ISODateString  // 리스트에서도 "1시간 전" 같은 표시용
   createdBy: User
+  assignee?: User
 }
 export interface Backlog extends BacklogSummary {
   description: string

@@ -3,25 +3,25 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useCreateWorkspace } from '@/hooks/workspace/useCreateWorkspace'
 import { useAppGlobalContext } from '@/context/AppGlobalContext'
 
-interface CreateWorkspaceSheetProps {
+interface CreateWorkspaceDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-export function CreateWorkspaceSheet({ open, onOpenChange }: CreateWorkspaceSheetProps) {
+export function CreateWorkspaceDialog({ open, onOpenChange }: CreateWorkspaceDialogProps) {
   const router = useRouter()
   const [workspaceName, setWorkspaceName] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -42,7 +42,7 @@ export function CreateWorkspaceSheet({ open, onOpenChange }: CreateWorkspaceShee
         name: workspaceName.trim(),
       })
       
-      // 성공 시 시트 닫기 및 워크스페이스로 이동
+      // 성공 시 다이얼로그 닫기 및 워크스페이스로 이동
       setWorkspaceName('')
       setSelectedWorkspaceID(newWorkspace.id)
       onOpenChange(false)
@@ -67,19 +67,21 @@ export function CreateWorkspaceSheet({ open, onOpenChange }: CreateWorkspaceShee
   }
 
   return (
-    <Sheet open={open} onOpenChange={handleClose}>
-      <SheetContent side="right" className="bg-white">
+    <Dialog open={open} onOpenChange={handleClose}>
+      <DialogContent className="sm:max-w-[425px] bg-white">
         <form onSubmit={handleSubmit}>
-          <SheetHeader>
-            <SheetTitle>워크스페이스 생성</SheetTitle>
-            <SheetDescription>
+          <DialogHeader>
+            <DialogTitle>워크스페이스 생성</DialogTitle>
+            <DialogDescription>
               새로운 워크스페이스를 생성하여 프로젝트를 관리하세요.
-            </SheetDescription>
-          </SheetHeader>
+            </DialogDescription>
+          </DialogHeader>
 
-          <div className="flex flex-col gap-4 py-6">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="workspace-name">워크스페이스 이름</Label>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="workspace-name" className="text-right">
+                이름
+              </Label>
               <Input
                 id="workspace-name"
                 placeholder="예: 내 워크스페이스"
@@ -88,11 +90,12 @@ export function CreateWorkspaceSheet({ open, onOpenChange }: CreateWorkspaceShee
                 disabled={isSubmitting}
                 required
                 autoFocus
+                className="col-span-3"
               />
             </div>
           </div>
 
-          <SheetFooter>
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
@@ -107,10 +110,10 @@ export function CreateWorkspaceSheet({ open, onOpenChange }: CreateWorkspaceShee
             >
               {isSubmitting ? '생성 중...' : '생성'}
             </Button>
-          </SheetFooter>
+          </DialogFooter>
         </form>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   )
 }
 

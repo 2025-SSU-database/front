@@ -28,3 +28,17 @@ export interface CreateWorkspacePayload {
 export interface UpdateWorkspaceProfilePayload {
   name: string
 }
+
+export interface WorkspaceMember {
+  memberId: number
+  role: 'OWNER' | 'ADMIN' | 'MEMBER'
+  joinedAt: string
+  user: {
+    id: number
+    email: string
+    name: string
+    subdomain: string | null
+    avatarUrl: string | null
+    preferredLanguage: string | null
+  }
+}
