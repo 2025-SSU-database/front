@@ -5,9 +5,9 @@ import { useWorkspaceProfile } from "@/hooks/workspace/useWorkspaceProfile"
 const Page = () => {
   const { data: workspaces } = useWorkspaceProfile()
 
-  if(!workspaces) return <div>workspace loading</div>
+  if (!workspaces) return <div>workspace loading</div>
 
-  if(workspaces.length === 0) return <div>no workspaces</div>
+  if (workspaces.length === 0) return <div>no workspaces</div>
 
   return (
     <div>

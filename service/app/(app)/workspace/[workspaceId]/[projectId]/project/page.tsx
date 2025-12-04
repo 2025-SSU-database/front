@@ -70,10 +70,6 @@ const Page = () => {
         <div className="border-t pt-8">
           <h2 className="text-xl font-semibold mb-4">프로젝트 개요</h2>
           <div className="space-y-4">
-            <div>
-              <h3 className="text-sm font-medium text-muted-foreground mb-1">프로젝트 ID</h3>
-              <p className="text-base">{project.id}</p>
-            </div>
             {project.updatedAt && (
               <div>
                 <h3 className="text-sm font-medium text-muted-foreground mb-1">최종 수정일</h3>

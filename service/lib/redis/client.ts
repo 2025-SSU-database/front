@@ -30,11 +30,19 @@ class RedisClient {
         return null;
       }
 
+      const port = parseInt(process.env.REDIS_PORT!);
+      const db = parseInt(process.env.REDIS_DB!);
+      
+      if (isNaN(port)) {
+        console.error('❌ Invalid REDIS_PORT or REDIS_DB value');
+        return null;
+      }
+
       this.instance = new Redis({
         host: process.env.REDIS_HOST,
-        port: parseInt(process.env.REDIS_PORT),
+        port,
         password: process.env.REDIS_PASSWORD,
-        db: parseInt(process.env.REDIS_DB),
+        db,
         retryStrategy: (times) => {
           const delay = Math.min(times * 50, 2000);
           return delay;
@@ -105,8 +113,15 @@ export async function storeRefreshToken(
     return;
   }
   const key = getEnvKey(`refresh_token:${userId}`);
-  await redis.setex(key, expiresIn, refreshToken);
-  console.log(`✅ Stored refresh token: ${key}`);
+  
+  // expiresIn을 정수로 보장
+  const ttl = Math.floor(Number(expiresIn));
+  if (isNaN(ttl) || ttl <= 0) {
+    throw new Error(`Invalid expiresIn value: ${expiresIn}`);
+  }
+  
+  await redis.setex(key, ttl, refreshToken);
+  console.log(`✅ Stored refresh token: ${key} (TTL: ${ttl}s)`);
 }
 
 /**

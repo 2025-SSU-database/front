@@ -1,21 +1,12 @@
+import { deleteProject } from "@/lib/api/project/client"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
-const deleteProject = async (projectId: string): Promise<void> => {
-  // TODO: API 호출로 교체
-  // await fetch(`/api/projects/${projectId}`, { 
-  //   method: 'DELETE' 
-  // })
-  
-  // 임시 더미 구현 (실제로는 아무것도 안 함)
-  console.log('Delete project:', projectId)
-}
-
-export const useDeleteProject = (orgID: string) => {
+export const useDeleteProject = (orgID: string, projectId: string) => {
   const queryClient = useQueryClient()
 
   return useMutation<void, Error, string>({
-    mutationFn: deleteProject,
+    mutationFn: () => deleteProject(orgID, projectId),
     onSuccess: (_, deletedProjectId) => {
       // 삭제된 프로젝트 캐시 제거
       queryClient.removeQueries({ queryKey: ['project', deletedProjectId] })

@@ -39,7 +39,7 @@ export default function ProjectSettingsPage() {
   const { user } = useAuth()
   const { data: project, isLoading: isLoadingProject } = useProjectDetail(workspaceId || '', projectId || '')
   const updateProjectMutation = useUpdateProject(workspaceId || '', projectId || '')
-  const deleteProjectMutation = useDeleteProject(workspaceId || '')
+  const deleteProjectMutation = useDeleteProject(workspaceId || '', projectId || '')
 
   const sectionParam = searchParams?.get('section')
   type SettingsSection = 'general' | 'people'
@@ -146,7 +146,7 @@ export default function ProjectSettingsPage() {
       
       // 삭제 성공 시 프로젝트 목록으로 리다이렉트
       // 삭제된 프로젝트에 머물러 있을 수 없으므로 프로젝트 목록으로 이동합니다.
-      router.push('/projects')
+      router.push(`/workspace/${workspaceId}`)
     } catch (error) {
       // 에러 발생 시 콘솔에 로그를 출력하고 사용자에게 알림을 표시합니다.
       console.error('Failed to delete project:', error)

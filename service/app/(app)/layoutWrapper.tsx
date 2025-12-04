@@ -3,15 +3,14 @@
 import { usePathname } from 'next/navigation'
 import ClientLayout from './clientLayout'
 import { extractSubdomainFromHost } from '@/lib/utils/host'
-import { isDevEnv } from '@/lib/utils/env'
 
 const AppLayoutWrapper = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname()
-  
+
   // login, signup, invite는 서브도메인 체크 없이 바로 렌더링
-  const isAuthPage = pathname?.startsWith('/login') || 
-                     pathname?.startsWith('/signup') || 
-                     pathname?.startsWith('/invite')
+  const isAuthPage = pathname?.startsWith('/login') ||
+    pathname?.startsWith('/signup') ||
+    pathname?.startsWith('/invite')
 
   if (isAuthPage) {
     return <>{children}</>
@@ -22,7 +21,7 @@ const AppLayoutWrapper = ({ children }: { children: React.ReactNode }) => {
   const subdomain = extractSubdomainFromHost(host)
 
   return (
-    <ClientLayout workspaceId={subdomain}>
+    <ClientLayout>
       {children}
     </ClientLayout>
   )

@@ -164,7 +164,6 @@ const Page = () => {
     <div className="h-full w-full flex flex-col overflow-hidden">
       <div className="flex items-center justify-between flex-shrink-0 px-6 py-4 border-b">
         <div className="flex items-center gap-4">
-          <h1 className="text-2xl font-bold">스프린트</h1>
           <Button onClick={() => setIsCreateSprintOpen(true)}>
             <Plus className="w-4 h-4 mr-2" />
             스프린트 생성

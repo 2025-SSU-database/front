@@ -1,5 +1,4 @@
 import { ArrowLeftRight } from "lucide-react"
-import { ZeniorChatRing } from "./zenior-chat-ring"
 
 interface ZeniorChatHeaderProps {
   isOpen: boolean
@@ -14,7 +13,7 @@ export const ZeniorChatHeader = ({
   return (
     <div className="flex items-center justify-between mb-2">
       <div>
-        <ZeniorChatRing onClick={toggleZenior} isOpen={isOpen}/>
+        { isOpen ? <div onClick={toggleZenior}>Close</div> : <div onClick={toggleZenior}>Open</div> }
       </div>
       <div 
         className={`cursor-pointer hover:opacity-70 transition-all duration-300 ease-in-out ${
@@ -24,7 +23,6 @@ export const ZeniorChatHeader = ({
         }`}
         onClick={toggleChatPosition}
       >
-        <ArrowLeftRight/>
       </div>
     </div>
   )

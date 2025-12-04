@@ -19,11 +19,12 @@ export const PageNavigation = () => {
     if (isProjectPage && projectId) {
       // 프로젝트 페이지 탭
       return [
-        { value: 'home', label: '홈', href: `/workspace/${workspaceId}/project/${projectId}` },
-        { value: 'backlog', label: '백로그', href: `/workspace/${workspaceId}/project/${projectId}/backlog` },
-        { value: 'sprint', label: '스프린트', href: `/workspace/${workspaceId}/project/${projectId}/sprint` },
-        { value: 'docs', label: '회의록', href: `/workspace/${workspaceId}/project/${projectId}/docs` },
-        { value: 'settings', label: '설정', href: `/workspace/${workspaceId}/project/${projectId}/settings` }
+        { value: 'home', label: '홈', href: `/workspace/${workspaceId}/${projectId}` },
+        { value: 'project', label: '프로젝트', href: `/workspace/${workspaceId}/${projectId}/project` },
+        { value: 'backlog', label: '백로그', href: `/workspace/${workspaceId}/${projectId}/backlog` },
+        { value: 'sprint', label: '스프린트', href: `/workspace/${workspaceId}/${projectId}/sprint` },
+        { value: 'docs', label: '회의록', href: `/workspace/${workspaceId}/${projectId}/docs` },
+        { value: 'settings', label: '설정', href: `/workspace/${workspaceId}/${projectId}/settings` }
       ]
     } else {
       // 워크스페이스 페이지 탭
@@ -43,6 +44,7 @@ export const PageNavigation = () => {
       if (pathname.includes('/docs')) return 'docs'
       if (pathname.includes('/sprint')) return 'sprint'
       if (pathname.includes('/backlog')) return 'backlog'
+      if (pathname.includes('/project')) return 'project'
       return 'home'
     } else {
       // 워크스페이스 페이지
@@ -54,7 +56,7 @@ export const PageNavigation = () => {
   if (tabs.length === 0) return null
 
   return (
-    <div className="flex items-center gap-2 p-3 border-b flex-shrink-0">
+    <div className="flex items-center gap-2 p-3 flex-shrink-0">
       {tabs.map(tab => (
         <Link key={tab.value} href={tab.href}>
           <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-colors ${

@@ -1,20 +1,12 @@
 'use client'
 
 import { useState, useEffect } from "react"
-import { ChevronDown, Plus } from "lucide-react"
+import { Plus, FolderOpen } from "lucide-react"
 import { useRouter, useParams } from "next/navigation"
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuGroup, 
-  DropdownMenuItem, 
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger 
-} from "../ui/dropdown-menu"
 import { Button } from "../ui/button"
 import { useAppGlobalContext } from "@/context/AppGlobalContext"
 import { CreateProjectSheet } from "./project/CreateProjectSheet"
+import { cn } from "@/lib/utils"
 
 export const ProjectSelector = () => {
   const router = useRouter()
@@ -35,92 +27,90 @@ export const ProjectSelector = () => {
     }
   }, [params.projectId, selectedProjectID, setSelectedProjectID])
 
-  const handleViewAllProjects = () => {
-    router.push(`/workspace/${selectedWorkspaceID}`)
-  }
-
   const handleSelectProject = (projectId: number) => {
     setSelectedProjectID(projectId)
-    router.push(`/workspace/${selectedWorkspaceID}/project/${projectId}`)
+    router.push(`/workspace/${selectedWorkspaceID}/${projectId}`)
   }
-
-  // 프로젝트가 없는 경우
-  if (projects.length === 0) {
-    return (
-      <>
-        <Button 
-          variant="ghost" 
-          className="gap-2"
-          onClick={() => setIsCreateSheetOpen(true)}
-        >
-          <Plus className="h-4 w-4" />
-          <span className="text-sm text-muted-foreground">
-            프로젝트가 없습니다
-          </span>
-        </Button>
-        <CreateProjectSheet 
-          open={isCreateSheetOpen}
-          onOpenChange={setIsCreateSheetOpen}
-        />
-      </>
-    )
-  }
-  const selectedProject = projects.find((value) => value.id === selectedProjectID) || 
-    (params.projectId ? projects.find((value) => value.id === Number(params.projectId)) : null)
 
   return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="gap-2">
-            <span className="text-sm text-muted-foreground">
-              {selectedProject?.name || '프로젝트를 선택해주세요'}
-            </span>
-            <ChevronDown className="h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-[250px] bg-white">
-          <DropdownMenuLabel>프로젝트</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            {projects.map((value) => (
-              <DropdownMenuItem 
-                key={value.id} 
-                onClick={() => handleSelectProject(value.id)}
-                className="gap-2"
-              >
-                <div className="w-6 h-6 rounded bg-primary text-primary-foreground flex items-center justify-center text-xs font-medium">
-                  {value.name.charAt(0)}
-                </div>
-                <div className="flex flex-col flex-1">
-                  <span className="font-medium">{value.name}</span>
-                </div>
-                {value.id === selectedProjectID && (
-                  <span className="text-xs text-primary">✓</span>
-                )}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuItem onClick={handleViewAllProjects}>
-              모든 프로젝트 보기
-            </DropdownMenuItem>
-            <DropdownMenuItem 
-              onClick={() => setIsCreateSheetOpen(true)}
+    <div className="flex flex-col h-full">
+      
+
+      {/* 프로젝트 리스트 */}
+      <div className="flex-1 overflow-y-auto">
+        {projects.length === 0 ? (
+          <div className="p-4 text-center">
+            <p className="text-sm text-muted-foreground mb-3">
+              프로젝트가 없습니다
+            </p>
+            <Button 
+              variant="outline" 
+              size="sm"
               className="gap-2"
+              onClick={() => setIsCreateSheetOpen(true)}
             >
               <Plus className="h-4 w-4" />
               <span>프로젝트 생성</span>
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            </Button>
+          </div>
+        ) : (
+          <div className="p-2 space-y-1">
+            {projects.map((project) => (
+              <button
+                key={project.id}
+                onClick={() => handleSelectProject(project.id)}
+                className={cn(
+                  "w-full flex items-center gap-3 px-3 rounded-md transition-colors",
+                  "hover:bg-accent text-left group",
+                  project.id === selectedProjectID 
+                    ? "bg-accent text-accent-foreground" 
+                    : "text-muted-foreground"
+                )}
+              >
+                <div className={cn(
+                  "w-8 h-8 rounded flex items-center justify-center text-xs font-medium flex-shrink-0",
+                  project.id === selectedProjectID
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground group-hover:bg-primary/10"
+                )}>
+                  {project.name.charAt(0).toUpperCase()}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className={cn(
+                    "text-sm font-medium truncate",
+                    project.id === selectedProjectID 
+                      ? "text-foreground" 
+                      : "text-foreground/80"
+                  )}>
+                    {project.name}
+                  </p>
+                </div>
+                {project.id === selectedProjectID && (
+                  <span className="text-primary">✓</span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="px-4 py-3 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-muted-foreground">새 프로젝트</h3>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 w-7 p-0"
+            onClick={() => setIsCreateSheetOpen(true)}
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+      
+
       <CreateProjectSheet 
         open={isCreateSheetOpen}
         onOpenChange={setIsCreateSheetOpen}
       />
-    </>
+    </div>
   )
 }
 
